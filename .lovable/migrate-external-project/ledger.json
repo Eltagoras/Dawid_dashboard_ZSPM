@@ -1,0 +1,93 @@
+[
+  {
+    "capability": "Application shell, Polish interface, styling and hash-based screens",
+    "source": "index.html",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "None for the code; desktop, mobile and reload navigation checks pass."
+  },
+  {
+    "capability": "School branding and workshop artwork",
+    "source": "assets/pracownia-cmyk.png and assets/zspm-logo.webp",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "None; both supplied images load from Lovable CDN assets."
+  },
+  {
+    "capability": "Subjects, learning materials, announcements, content editor and backups",
+    "source": "index.html local Store and administration views",
+    "outcome": "migrate",
+    "status": "verified_frontend",
+    "next_action": "Browser storage, subject CRUD, standalone student-site export and JSON backup verified; shared cloud persistence remains pending."
+  },
+  {
+    "capability": "File viewing and downloading, including PDF and Office previews",
+    "source": "index.html material views and bundled vendor libraries",
+    "outcome": "migrate",
+    "status": "code_migrated",
+    "next_action": "Verify with the user's learning-material files; none were included in the archive."
+  },
+  {
+    "capability": "Vocational theory and practical exams",
+    "source": "index.html exam views; references egzaminy/*.json",
+    "outcome": "migrate",
+    "status": "pending_records",
+    "next_action": "Exam menu, routes and honest empty states are verified; supply the missing egzaminy JSON files and related documents."
+  },
+  {
+    "capability": "Google Sheets and Apps Script exam results, teacher accounts, contact email and calendar sync",
+    "source": "index.html schoolApi and configurable egzaminUrl; default is empty",
+    "outcome": "preserve_provider",
+    "status": "pending_configuration",
+    "next_action": "Integration settings are preserved; live use needs the existing Apps Script deployment URL and later backend setup."
+  },
+  {
+    "capability": "Class-register XLSX imports, charts, parent reports and printable summaries",
+    "source": "index.html and vendor/xlsx.full.min.js plus vendor/chart.umd.min.js",
+    "outcome": "migrate",
+    "status": "code_migrated",
+    "next_action": "Verify parsing and reports with real class-register XLSX exports; none were included."
+  },
+  {
+    "capability": "Teacher checklists",
+    "source": "index.html local teacher storage",
+    "outcome": "migrate",
+    "status": "code_migrated",
+    "next_action": "Local checklist controls are preserved and hosted browser storage is enabled."
+  },
+  {
+    "capability": "Class calendar with ICS export",
+    "source": "index.html local teacher storage",
+    "outcome": "migrate",
+    "status": "verified_frontend",
+    "next_action": "Create, edit, reload persistence and deletion checks pass on desktop and mobile."
+  },
+  {
+    "capability": "Existing application records and uploaded learning-material files",
+    "source": "No record export or user-content files in the archive",
+    "outcome": "migrate",
+    "status": "pending_export",
+    "next_action": "Supply JSON/CSV record exports and any referenced learning-material files."
+  },
+  {
+    "capability": "Authentication identities and authorization",
+    "source": "Original app has local administration and remote teacher-password checks; no user export is included",
+    "outcome": "migrate",
+    "status": "pending_backend",
+    "next_action": "Add Lovable Cloud authentication and migrate verified users in the backend phase; no sign-in is imitated in this frontend build."
+  },
+  {
+    "capability": "External callbacks, public endpoints, schedules, payments and secrets",
+    "source": "None detected in the supplied archive",
+    "outcome": "not_present",
+    "status": "verified_absent",
+    "next_action": "None."
+  },
+  {
+    "capability": "Cutover and production verification",
+    "source": "Uploaded archive and Lovable preview",
+    "outcome": "migrate",
+    "status": "preview_verified",
+    "next_action": "Publish when the user chooses; live external-provider verification remains pending configuration and data."
+  }
+]

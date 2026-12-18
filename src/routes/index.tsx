@@ -1,23 +1,72 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const title = "Pracownia grafiki, reklamy i druku | ZSPM Katowice";
+const description =
+  "Materiały dydaktyczne, egzaminy zawodowe i narzędzia dla nauczyciela ZSPM w Katowicach.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+
+    const syncToParent = () => {
+      const child = frame.contentWindow;
+      if (!child || child.location.hash === window.location.hash) return;
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${window.location.search}${child.location.hash}`,
+      );
+    };
+
+    const syncFromParent = () => {
+      const child = frame.contentWindow;
+      if (child && child.location.hash !== window.location.hash) {
+        child.location.hash = window.location.hash;
+      }
+    };
+
+    const handleLoad = () => {
+      syncFromParent();
+      frame.contentWindow?.addEventListener("hashchange", syncToParent);
+    };
+
+    frame.addEventListener("load", handleLoad);
+    window.addEventListener("hashchange", syncFromParent);
+    if (frame.contentDocument?.readyState === "complete") handleLoad();
+
+    return () => {
+      frame.removeEventListener("load", handleLoad);
+      frame.contentWindow?.removeEventListener("hashchange", syncToParent);
+      window.removeEventListener("hashchange", syncFromParent);
+    };
+  }, []);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
+    <main className="h-dvh w-full overflow-hidden">
+      <iframe
+        ref={frameRef}
+        src="/dashboard/index.html"
+        title="Pracownia grafiki, reklamy i druku"
+        className="block h-full w-full border-0"
       />
-    </div>
+    </main>
   );
 }
