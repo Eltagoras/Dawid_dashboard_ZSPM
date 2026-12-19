@@ -480,14 +480,6 @@ header.top{background:radial-gradient(ellipse at 86% 60%,#382339,transparent 58%
 header.top:before{opacity:.55}
 .hero{padding:42px 0 55px;grid-template-columns:1fr 1.15fr;gap:46px}
 .hero h1{font-family:"Archivo Black",var(--sans);font-weight:400;font-size:clamp(2rem,4.35vw,4rem);letter-spacing:-.05em;max-width:10ch}
-.hero-art{position:relative;isolation:isolate;margin:9px 13px 10px 0}
-.hero-art img{width:100%;height:auto;display:block;border-radius:22px;border:1px solid #5b4759;transform:translate(var(--dx,0px),var(--dy,0px));transition:transform .28s ease-out;box-shadow:0 12px 40px #0007}
-.loupe,.swatches{position:absolute;display:block;pointer-events:none;}
-.loupe{right:1%;top:3%;width:clamp(31px,6vw,78px);aspect-ratio:1;border:6px solid #fff4f8;border-radius:50%;background:#76d8ff33;box-shadow:0 5px 17px #0008,inset 0 0 0 2px #43374a}
-.loupe:after{content:"";position:absolute;right:-20%;bottom:-19%;height:45%;width:18%;background:#fff4f8;transform:rotate(-43deg);border-radius:8px}
-.swatches{left:-3%;bottom:3%;display:flex;gap:4px;padding:7px;background:#fff9f9;border-radius:9px;box-shadow:0 6px 21px #0008}
-.swatches i{width:clamp(10px,2vw,24px);aspect-ratio:1;border-radius:4px;background:#00bdeb}
-.swatches i:nth-child(2){background:#f00091}.swatches i:nth-child(3){background:#ffe000}.swatches i:nth-child(4){background:#18151e}
 .direction-swatch{display:flex;width:60px;height:5px;border-radius:4px;overflow:hidden;margin:2px 0 7px}.direction-swatch i{width:25%;background:var(--c)}.direction-swatch i:nth-child(2){background:color-mix(in srgb,var(--c) 80%,var(--card))}.direction-swatch i:nth-child(3){background:color-mix(in srgb,var(--c) 60%,var(--card))}.direction-swatch i:nth-child(4){background:color-mix(in srgb,var(--c) 40%,var(--card))}
 .tile .direction-codes{display:flex;flex:0 0 auto;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:8px}.direction-code{font-family:var(--mono);font-size:.77rem;line-height:1.2;white-space:nowrap;letter-spacing:-.03em;padding:4px 7px;border-radius:5px;background:color-mix(in srgb,var(--c) 13%,var(--card));color:color-mix(in srgb,var(--c) 64%,var(--ink))}.direction-prefix{display:block;color:var(--muted);font-size:.69rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}.direction-name{display:block;font-size:clamp(1rem,1.8vw,1.48rem);line-height:1.14;text-wrap:pretty}.direction-name::first-letter{text-transform:uppercase}.tile .go{margin-top:2px}
 .tile:before{display:none}.tile h3{font-size:clamp(1rem,1.65vw,1.3rem)}
@@ -497,9 +489,8 @@ header.top:before{opacity:.55}
 [data-theme="dark"] .banner{background:#332735;border-color:var(--line)}
 [data-theme="dark"] .field input,[data-theme="dark"] .field textarea,[data-theme="dark"] .field select{background:var(--card);color:var(--ink)}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #078fc0;outline-offset:3px}
-@media(max-width:770px){.hero{grid-template-columns:1fr;gap:20px;padding:18px 0 32px}.hero h1{max-width:none}.hero-art{max-width:520px;margin:6px auto}.bar{gap:10px}nav.main{margin-left:0}}
-.art-spark,.art-label{position:absolute;pointer-events:none;transition:transform .28s ease-out;text-shadow:0 3px 14px #000b}.art-spark{left:1%;top:3%;color:#ffe000;font-size:clamp(23px,5vw,60px);transform:translate(calc(var(--dx,0px) * -1.7),calc(var(--dy,0px) * -1.7))}.art-label{bottom:3%;right:3%;padding:.28em .62em;background:#211820;color:white;font:700 clamp(.65rem,1.4vw,1.1rem) var(--sans);letter-spacing:.13em;border-radius:7px;transform:translate(calc(var(--dx,0px) * 2.4),calc(var(--dy,0px) * 2.4))}.hero-art img{transform:translate(calc(var(--dx,0px) * .45),calc(var(--dy,0px) * .45))}
-@media(prefers-reduced-motion:reduce){.hero-art img,.art-spark,.art-label,.tile{transition:none}}
+@media(max-width:770px){.hero{grid-template-columns:1fr;gap:20px;padding:18px 0 32px}.hero h1{max-width:none}.hero-scene{max-width:560px;margin:6px auto}.bar{gap:10px}nav.main{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
 
 
 @media screen {
@@ -599,31 +590,47 @@ html[data-theme="dark"]{
 .teacher-login-card .status:empty{display:none}
 .teacher-login-card .status.err{color:var(--bad)}
 /* Identity and shared controls for the teacher area */
-.school-logo{
-  display:block;width:clamp(112px,17vw,144px);height:auto;padding:10px;
-  background:#fff;border:1px solid #e6e9ed;border-radius:12px;
+/* The logo PNG retains its alpha channel. Tone the mark for each theme. */
+:root{--teacher-accent:#65448d;--teacher-tint:#eee5fa;--teacher-on-accent:#fff}
+html[data-theme="dark"]{--teacher-accent:#c9a9ee;--teacher-tint:#493658;--teacher-on-accent:#24182c}
+.school-logo,.zsband .zslogo .school-logo{
+  display:block;width:clamp(72px,9vw,100px);height:auto;padding:0;
+  background:transparent;border:0;border-radius:0;
+  filter:brightness(0) saturate(100%) invert(25%) sepia(24%) saturate(1400%) hue-rotate(230deg);
 }
-.teacher-login-card .school-logo{margin-bottom:24px}
-.teacher-login-card h1{margin-bottom:12px}
-.teacher-login-help{margin:0 0 28px;color:var(--muted);max-width:45ch}
-.teacher-session{justify-content:space-between;margin-bottom:var(--space-card,32px)}
-.teacher-session .note{font-size:.875rem}
+[data-theme="dark"] .school-logo{
+  filter:brightness(0) saturate(100%) invert(80%) sepia(38%) saturate(650%) hue-rotate(205deg);
+}
+.teacher-login-card .school-logo{margin-bottom:20px}
 .zsband{
+  gap:20px;padding:24px;
   background:var(--card);color:var(--ink);border:1px solid var(--line);
-  border-inline-start:4px solid #19829a;box-shadow:var(--sh);align-items:center;
+  border-inline-start:4px solid var(--teacher-accent);box-shadow:var(--sh);align-items:center;
 }
 .zsband .zslogo{background:none;box-shadow:none;padding:0}
-.zsband .zslogo img{height:auto}
 .zstxt h1{color:var(--ink);margin:0 0 8px;line-height:1.15}
 .zstxt p,.zsfoot{color:var(--muted)}
 .zsfoot{border-top-color:var(--line)}
+.zspm .btn:not(.ghost):not(.accent):not(.danger),
+[data-theme="dark"] .zspm .btn:not(.ghost):not(.accent):not(.danger){
+  background:var(--teacher-accent);border-color:var(--teacher-accent);color:var(--teacher-on-accent);
+}
+.zspm .btn.ghost{color:var(--ink);background:var(--card);border-color:var(--field-line)}
+.zspm .btn.ghost:hover{background:var(--teacher-tint)}
+.zspm :is(.panel h2,.wybox h3,.wytop h3,.kpi b,.wyst,.podium .pv){color:var(--ink)}
+.zspm :is(.wybox,.wytop,.kpi){border-top-color:var(--teacher-accent)}
+.zspm .wlc{border-left-color:var(--teacher-accent)}
+.zspm .wlbar i,.zspm .wlb.on{background:var(--teacher-accent)}
+.zspm .wlb.on{border-color:var(--teacher-accent);color:var(--teacher-on-accent)}
+.zspm .wlb:hover{border-color:var(--teacher-accent)}
+.zspm .pnote{background:var(--teacher-tint);border-color:var(--line);color:var(--ink)}
 #wy-main > .panel + .empty{margin-top:var(--space-card,32px)}
 [data-theme="dark"] :is(.tabs,.wlgrid .wlc,.wybox,.kpi,.kday,.kbar,.wlf,.kmodbox,.wytips,.wyt2){
   background:var(--card);color:var(--ink);border-color:var(--line);
 }
 [data-theme="dark"] .tabs button{color:var(--muted)}
 [data-theme="dark"] .tabs button:hover{color:var(--ink)}
-[data-theme="dark"] .tabs button.on{background:#a1e4eb;color:#10232b}
+.wytabs button.on,[data-theme="dark"] .wytabs button.on{background:var(--teacher-accent);color:var(--teacher-on-accent)}
 [data-theme="dark"] .btn.ghost,[data-theme="dark"] .zspm .btn.ghost{
   background:var(--card);color:var(--ink);border-color:var(--field-line);
 }
@@ -634,6 +641,9 @@ html[data-theme="dark"]{
   background:var(--field-bg);color:var(--ink);
 }
 @media(max-width:540px){.zsband{align-items:flex-start;flex-direction:column;gap:16px}}
+.hero-scene{width:100%;min-width:0;align-self:center}
+.hero-scene iframe{display:block;width:100%;height:auto;aspect-ratio:4/3;border:0;border-radius:20px}
+.hero-scene iframe:focus-visible{outline:2px solid #f4df35;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -1035,12 +1045,7 @@ function hero(on){
  if(!on){el.innerHTML="";return}
  if(!$("#q")){
    el.innerHTML='<div><h1>'+esc(S.config.heroTytul)+'</h1><p>'+esc(S.config.heroOpis)+'</p><label class="search"><input id="q" aria-label="Szukaj przedmiotu lub materiału" type="search" placeholder="Szukaj przedmiotu lub materiału…"><span aria-hidden="true">⌕</span></label></div>'+
-     '<div class="hero-art" aria-hidden="true"><img src="'+assetUrl("assets/pracownia-cmyk.png")+'" alt="" width="1491" height="1055"><span class="loupe"></span><span class="art-spark">✦</span><span class="art-label">CMYK</span><span class="swatches"><i></i><i></i><i></i><i></i></span></div>';
-   var art=$(".hero-art",el);
-   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-     art.onpointermove=function(e){var r=art.getBoundingClientRect();art.style.setProperty("--dx",((e.clientX-r.left)/r.width-.5)*18+"px");art.style.setProperty("--dy",((e.clientY-r.top)/r.height-.5)*18+"px")};
-     art.onpointerleave=function(){art.style.removeProperty("--dx");art.style.removeProperty("--dy")};
-   }
+     '<div class="hero-scene"><iframe src="'+esc(assetUrl("zspm-3d/index.html"))+'?transparent" title="Interaktywna pracownia grafiki ZSPM" width="800" height="600"></iframe></div>';
  }
  $("#q").oninput=homeBody;
 }
@@ -1620,7 +1625,7 @@ function openTeacherPage(account,session,calendar){
 }
 function teacherLoginView(calendar,message){
   hero(false);
-  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card" aria-labelledby="teacher-login-title"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="555" height="324"><h1 id="teacher-login-title">Logowanie nauczyciela</h1><p class="teacher-login-help" id="teacher-login-help">Hasło chroni dostęp do panelu wychowawcy, w którym możesz analizować raporty z dziennika i prowadzić checklisty. Konto zakłada administrator Dashboardu. Jeśli potrzebujesz dostępu lub nowego hasła, skontaktuj się z administratorem.</p><form id="teacher-login" class="form" aria-describedby="teacher-login-help">'+
+  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card" aria-labelledby="teacher-login-title"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="100" height="58"><h1 id="teacher-login-title">Logowanie nauczyciela</h1><p class="teacher-login-help" id="teacher-login-help">Hasło chroni dostęp do panelu wychowawcy, w którym możesz analizować raporty z dziennika i prowadzić checklisty. Konto zakłada administrator Dashboardu. Jeśli potrzebujesz dostępu lub nowego hasła, skontaktuj się z administratorem.</p><form id="teacher-login" class="form" aria-describedby="teacher-login-help">'+
     '<div class="field"><label for="teacher-email">Adres e-mail</label><input id="teacher-email" type="email" autocomplete="username" required></div>'+
     '<div class="field"><label for="teacher-password">Hasło</label><input id="teacher-password" type="password" autocomplete="current-password" required></div>'+
     '<div class="toolbar"><button class="btn" type="submit">Zaloguj</button><span id="teacher-status" class="status" role="status"></span></div></form></section>';
@@ -1713,7 +1718,7 @@ function wyApi(body){
 
 function wyTabs(){var K=WY.konto||{},t=WY.tab||"analiza",it=[["analiza","📊 Analiza klasy"],["listy","✅ Checklisty ("+(WY.listy||[]).length+")"],["konta",K.admin?"👥 Konta wychowawców":"👤 Moje konto"]];
   if(wyLocalAvailable())it.pop();
-  return '<div class="tabs wytabs noprint" style="--c:#19829a">'+it.map(function(x){return '<button data-wyt="'+x[0]+'" class="'+(t===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>'}
+  return '<div class="tabs wytabs noprint">'+it.map(function(x){return '<button data-wyt="'+x[0]+'" class="'+(t===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>'}
 function wyRender(){
   WY.charts.forEach(function(c){try{c.destroy()}catch(e){}});WY.charts=[];
   var out=$("#wy-out");if(!out)return;
@@ -1858,7 +1863,7 @@ function wyOpenLocal(){
 function wychowawcaView(){
   hero(false);
   secClear();
-  app().innerHTML='<div class="zspm">'+crumb([["Panel wychowawcy"]])+'<div class="zsband"><div class="zslogo"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="555" height="324"></div><div class="zstxt"><h1>Panel wychowawcy</h1><p id="wy-sub">Analiza klasy na podstawie zestawień z dziennika. Strona tylko dla wychowawcy.</p></div></div>'+
+  app().innerHTML='<div class="zspm">'+crumb([["Panel wychowawcy"]])+'<div class="zsband"><div class="zslogo"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="100" height="58"></div><div class="zstxt"><h1>Panel wychowawcy</h1><p id="wy-sub">Analiza klasy na podstawie zestawień z dziennika. Strona tylko dla wychowawcy.</p></div></div>'+
    (S.config.egzaminUrl||wyLocalAvailable()?'<div class="toolbar noprint"><a class="btn ghost" href="#kalendarz">Kalendarz wychowawcy</a></div>':"")+
    (S.config.egzaminUrl&&!wyLocalAvailable()?'<div class="toolbar wtool noprint"><input type="text" id="wy-l" placeholder="Login (konto główne: puste)" autocomplete="username" autocapitalize="off" maxlength="30" style="max-width:220px"><input type="password" id="wy-h" placeholder="Hasło" autocomplete="off" value="" style="max-width:240px"><button class="btn" id="wy-go">Otwórz panel</button><span class="status" id="wy-st"></span></div>'+secBar("wy-sec","Panel otwarty").replace('class="secbar','style="display:none" class="secbar')+'<div id="wy-out"></div>':(wyLocalAvailable()?'<div class="panel noprint" style="margin-bottom:var(--space-section)"><h2>Dane na tym urządzeniu</h2><p>Dane klasy i checklisty zapisują się w tej przeglądarce. Dostęp do nich ma osoba korzystająca z tego samego profilu przeglądarki.</p><div class="toolbar"><button class="btn ghost" id="wy-local-clear">Wyczyść dane panelu</button><span class="status" id="wy-local-status"></span></div></div><div id="wy-out">Wczytywanie panelu…</div>':'<div class="empty">Panel działa lokalnie lub po połączeniu z własnym arkuszem Google.</div>'))+'<div class="zsfoot">Zespół Szkół Poligraficzno-Mechanicznych im. Armii Krajowej w Katowicach · Technikum nr 18</div></div>';
   if(wyLocalAvailable())return wyOpenLocal();
@@ -2899,7 +2904,7 @@ function buildStudentSite(){
   var css=$("#css").textContent,js=$("#app-js").textContent;
   var data={config:S.config,przedmioty:S.przedmioty,materialy:S.materialy};
   var json=JSON.stringify(data).replace(/</g,"\\u003c");
-  var exportedAssets={};Object.keys(MIGRATED_ASSETS).forEach(function(path){exportedAssets[path]=assetUrl(path)});var assetsJson=JSON.stringify(exportedAssets).replace(/</g,"\\u003c");
+  var exportedAssets={};Object.keys(MIGRATED_ASSETS).concat(["zspm-3d/index.html"]).forEach(function(path){exportedAssets[path]=new URL(assetUrl(path),location.href).href});var assetsJson=JSON.stringify(exportedAssets).replace(/</g,"\\u003c");
   return '<!DOCTYPE html>\n<html lang="pl">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>'+esc(S.config.tytul)+'</title>\n<link href="'+FONTS+'" rel="stylesheet">\n<style id="css">'+css+'</style>\n</head>\n<body>\n<div id="root"></div>\n<script>window.EMBEDDED='+json+';window.DAWID_EXPORTED_ASSETS='+assetsJson+';<\/script>\n<script id="app-js">'+js+'<\/script>\n</body>\n</html>\n';
 }
 async function offerFile(name,data){
