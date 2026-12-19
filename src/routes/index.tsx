@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 
 const title = "Pracownia grafiki, reklamy i druku | ZSPM Katowice";
 const description =
-  "Materiały dydaktyczne, egzaminy zawodowe i narzędzia dla nauczyciela ZSPM w Katowicach.";
+  "Materiały dydaktyczne i narzędzia dla nauczyciela ZSPM w Katowicach.";
 
 export const Route = createFileRoute("/")({
   head: () => ({

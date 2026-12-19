@@ -546,6 +546,13 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{ou
   }
 }
 
+:root{--sans:system-ui,"Segoe UI",sans-serif}
+body,.zspm{font-family:var(--sans);font-variant-ligatures:none}
+button,input,textarea,select{font-family:inherit}
+.zspm :is(h1,h2,h3,b,strong,.btn){font-family:inherit;font-style:normal;font-weight:650}
+.logo .mark{background:#f4df35;color:#171419;box-shadow:none;font-size:23px}
+.wyup input[type=file]{font:inherit;width:100%;margin-block:24px 12px;color:var(--ink)}
+.wyup input[type=file]::file-selector-button{font:inherit;font-weight:650;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-inline-end:12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -898,7 +905,7 @@ async function init(){
     S.mode="local"; var d=LS.get("zspm-grafika-data",null);
     if(d){S.config=mergeConfig(d.config);S.przedmioty=d.przedmioty||[];S.materialy=d.materialy||[]}
     addTimetableSubjects();
-    S.admin=true; S.ready=true; route(true); return;
+    S.admin=isLocalAddress(); S.ready=true; route(true); return;
   }
   S.mode="db"; route(true);
   DB=await window.claude.use("db");
@@ -935,9 +942,8 @@ function updateNav(){
  document.title=c.tytul;
  $("#brand").innerHTML=esc(c.tytul)+"<small>"+esc(c.podtytul)+"</small>";
  $("#mark").textContent="✦";
- $("#nav").innerHTML=[["kontakt","Kontakt"],["ogloszenia","Tablica ogłoszeń"],["kierunki","Kierunki"],["egzaminy","Egzaminy"],["wychowawca","Wychowawca"],["ustawienia","Ustawienia"]].map(function(link){
-   var examActive=link[0]==="egzaminy"&&(h==="egzaminy"||h==="praktyka"||h==="wyniki"||h==="praktyka-wyniki"||h.indexOf("e-")===0||h.indexOf("p-")===0);
-   var active=h===link[0]||examActive||(link[0]==="kierunki"&&kierOf(h))||(link[0]==="ustawienia"&&(h==="admin"||h==="admin-kierunki"));
+ $("#nav").innerHTML=[["kontakt","Kontakt"],["ogloszenia","Tablica ogłoszeń"],["kierunki","Kierunki"],["wychowawca","Wychowawca"],["ustawienia","Ustawienia"]].map(function(link){
+   var active=h===link[0]||(link[0]==="kierunki"&&kierOf(h))||(link[0]==="ustawienia"&&(h==="admin"||h==="admin-kierunki"));
    return '<a href="#'+link[0]+'"'+(active?' class="on" aria-current="page"':'')+'>'+link[1]+'</a>';
  }).join("");
  $("#foot").textContent=c.stopka;
@@ -988,12 +994,11 @@ function route(scroll){
   if(h==="ustawienia") return settingsView();
   if(h==="kierunki"){hero(false);home();var section=$("#lista-kierunkow");if(section)section.scrollIntoView({block:"start"});return}
   if(h==="ogloszenia"){hero(false);app().innerHTML=crumb([["Tablica ogłoszeń"]])+board("Tablica ogłoszeń",oglFor(null,null),{where:true,add:true});wireAdd({});return}
-  if(h==="egzaminy") return egzListView();
-  if(h==="praktyka") return praktykaListView();
-  if(h==="wyniki") return wynikiView();
-  if(h==="praktyka-wyniki") return prWynikiView();
-  if(h.indexOf("e-")===0) return egzView(h.slice(2));
-  if(h.indexOf("p-")===0) return praktykaView(h.slice(2));
+  if((h==="wychowawca"||h==="kalendarz")&&!isLocalAddress()){
+    hero(false);
+    app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel"><h1>Panel wychowawcy</h1><p>Dostęp online będzie możliwy po włączeniu logowania nauczyciela.</p></section>';
+    return;
+  }
   if(h==="wychowawca") return wychowawcaView();
   if(h==="kalendarz") return kalendarzView();
   if(h.indexOf("k-")===0){var parts=h.slice(2).split("-"),k=kier(parts[0]); if(k){return (parts[1]&&+parts[1]>=1&&+parts[1]<=klasyOf(k).length)?klasaView(k,+parts[1]):kierunekView(k)}}
@@ -1482,8 +1487,11 @@ function wyParse(wb){
 function wyMerge(a,b){var o=JSON.parse(JSON.stringify(a||{}));["oceny","frekwencja","zagrozenia","uwagi"].forEach(function(k){if(b[k]!==undefined)o[k]=b[k]});o.meta=Object.assign({},o.meta||{},b.meta||{});o.wczytano=new Date().toISOString();return o}
 /* --- panel wychowawcy: zakładki, checklisty, konta --- */
 var WY_LOCAL_KEY="zspm-grafika-wychowawca";
+function isLocalAddress(){
+  return location.protocol==="file:"||["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+}
 function wyLocalAvailable(){
-  return !S.config.egzaminUrl&&S.mode==="local";
+  return isLocalAddress()&&!S.config.egzaminUrl&&S.mode==="local";
 }
 function wyLocalData(){
   return Object.assign({dane:null,zapisano:"",listy:[],wyd:[]},LS.get(WY_LOCAL_KEY,null));
@@ -1899,14 +1907,14 @@ var WY_PLIKI=[
  {k:"uwagi",n:"Wykaz pochwał i uwag",f:"Wykaz_uwag_pochwał.xlsx",a:"Wykaz pochwał i uwag",p:"dziennik klasy, ten sam okres co frekwencja",w:"lista uwag i pochwał pod tabelą (plik nieobowiązkowy)"}];
 function wySciaga(){
   var D=WY.dane||{};
-  return '<details class="panel wysc noprint"'+(WY.dane?'':' open')+'><summary><b>📋 Ściągawka – jakie pliki pobrać z dziennika</b> <span class="note">— 4 zestawienia w formacie Excel</span></summary>'+
+  return '<details class="panel wysc noprint"><summary><b>📋 Ściągawka – jakie pliki pobrać z dziennika</b> <span class="note">— 4 zestawienia w formacie Excel</span></summary>'+
    '<ol class="wysl">'+WY_PLIKI.map(function(x,i){var ok=D[x.k]!==undefined&&!(x.k==="uwagi"&&!D.uwagi);
      return '<li><div class="wyst"><b>'+esc(x.n)+'</b>'+(WY.dane?(ok?'<span class="wyok">✓ wczytane</span>':'<span class="wyno">brak</span>'):'')+'</div>'+
       '<div class="wysg"><span>Plik z dziennika</span><code>'+esc(x.f)+'</code><span>Ustaw w dzienniku</span><em>'+esc(x.p)+'</em><span>Daje w panelu</span><em>'+esc(x.w)+'</em></div></li>'}).join("")+'</ol>'+
    '<div class="wytips"><b>Jak to zrobić</b><ul>'+
     '<li>W dzienniku elektronicznym otwórz zestawienia, wybierz każde z powyższych, ustaw parametry i zapisz wynik jako <b>Excel (.xlsx)</b>. Nazwy zestawień w dzienniku mogą się minimalnie różnić – ważna jest zawartość pliku.</li>'+
     '<li>Nie zmieniaj plików w Excelu (nazw arkuszy, kolumn, wierszy). Nazwę pliku możesz zmienić – panel rozpoznaje plik po nazwie arkusza (np. <code>Frekwencja oddziałów</code>).</li>'+
-    '<li>Zaznacz <b>wszystkie pliki naraz</b> w polu „Wczytaj zestawienia z dziennika” i kliknij <b>Zapisz w arkuszu i pokaż analizę</b>. Panel pokaże, co rozpoznał w każdym pliku.</li>'+
+    '<li>Zaznacz <b>wszystkie pliki naraz</b> w polu „Wczytaj zestawienia z dziennika” i kliknij <b>'+(wyLocalAvailable()?"Zapisz lokalnie i pokaż analizę":"Zapisz w arkuszu i pokaż analizę")+'</b>. Panel pokaże, co rozpoznał w każdym pliku.</li>'+
     '<li>Możesz wgrać też pojedynczy plik – podmieni tylko swoją część (np. sama nowa frekwencja), reszta zostanie.</li>'+
     '<li>Przy nowym okresie (np. semestr 2) wgraj komplet, żeby nie mieszać danych z dwóch okresów.</li>'+
     '<li>Kiedy aktualizować: przed radą klasyfikacyjną, wywiadówką i rozmową z dyrekcją.</li></ul></div></details>';
@@ -1918,7 +1926,7 @@ function wyUpload(){
 }
 function wyAnaliza(){
   var out=$("#wy-main");if(!out)return;var D=WY.dane;
-  if(!D){out.innerHTML=wySciaga()+wyUpload()+'<div class="empty">Brak danych. Wczytaj zestawienia z dziennika powyżej.</div>';wyBindUpload();return}
+  if(!D){out.innerHTML=wyUpload()+wySciaga()+'<div class="empty">Brak danych. Wczytaj zestawienia z dziennika powyżej.</div>';wyBindUpload();return}
   var S=wyStats(D),K=S.kpi,P=WY.rodzice,m=D.meta||{};WY.S=S;
   $("#wy-sub").textContent="Klasa "+(m.klasa||"")+(m.okres?" · "+m.okres:"")+(m.zakres?" · frekwencja: "+m.zakres:"")+(WY.zapisano?" · dane z "+new Date(WY.zapisano).toLocaleDateString("pl-PL"):"");
   var kp=function(v,l,cls,sub){return '<div class="kpi '+(cls||"")+'"><b>'+v+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'};
@@ -2100,13 +2108,13 @@ function wyBindUpload(){
 function kontaktView(){
   hero(false);
   var last=LS.get("pz-uczen",{}),ready=!!S.config.egzaminUrl;
-  app().innerHTML=crumb([["Kontakt"]])+'<div class="kontakt"><div class="panel"><div class="khead"><div class="bico" style="--c:#33689e">'+ICON_MAIL+'</div><div><h1>Napisz do nauczyciela</h1><p class="note">Wiadomość trafi prosto na mój służbowy e-mail. Jeśli chcesz dostać odpowiedź, podaj swój adres e-mail.</p></div></div>'+
+  app().innerHTML=crumb([["Kontakt"]])+'<div class="kontakt"><div class="panel"><div class="khead"><div class="bico" style="--c:#33689e">'+ICON_MAIL+'</div><div><h1>Napisz do nauczyciela</h1><p class="note">'+(ready?"Podaj swój adres e-mail, jeśli chcesz otrzymać odpowiedź.":"W sprawach dotyczących zajęć skorzystaj z dziennika elektronicznego.")+'</p></div></div>'+
    (ready?'<div class="form"><div class="row2"><div class="field"><label>Imię i nazwisko *</label><input type="text" id="k-kto" maxlength="80" value="'+esc(((last.imie||"")+" "+(last.nazwisko||"")).trim())+'"></div><div class="field"><label>Klasa</label><input type="text" id="k-kl" maxlength="12" placeholder="np. 3TM" value="'+esc(last.klasa||"")+'"></div></div>'+
    '<div class="field"><label>Twój e-mail (do odpowiedzi)</label><input type="text" id="k-em" maxlength="120" placeholder="np. jan.kowalski@zspm.edu.pl" inputmode="email"></div>'+
    '<div class="field"><label>Temat</label><input type="text" id="k-te" maxlength="120" placeholder="np. Pytanie o sprawdzian"></div>'+
    '<div class="field"><label>Wiadomość *</label><textarea id="k-tr" maxlength="4000" rows="7" placeholder="Treść wiadomości…"></textarea><div class="hint"><span id="k-n">0</span> / 4000 znaków</div></div>'+
    '<div class="hp" aria-hidden="true"><label>Strona www</label><input type="text" id="k-www" tabindex="-1" autocomplete="off"></div>'+
-   '<div class="toolbar" style="margin:0"><button class="btn" id="k-go">Wyślij wiadomość</button><span class="status" id="k-st"></span></div></div>':'<div class="empty">Formularz kontaktowy będzie dostępny wkrótce.</div>')+
+   '<div class="toolbar" style="margin:0"><button class="btn" id="k-go">Wyślij wiadomość</button><span class="status" id="k-st"></span></div></div>':'<div class="empty"><a class="btn" href="https://zspm.pl/" target="_blank" rel="noopener noreferrer">Przejdź do strony szkoły</a></div>')+
    '</div></div>';
   var go=$("#k-go");if(!go)return;
   $("#k-tr").oninput=function(){$("#k-n").textContent=this.value.length};
