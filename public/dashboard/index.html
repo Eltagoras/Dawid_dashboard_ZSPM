@@ -553,6 +553,51 @@ button,input,textarea,select{font-family:inherit}
 .logo .mark{background:#f4df35;color:#171419;box-shadow:none;font-size:23px}
 .wyup input[type=file]{font:inherit;width:100%;margin-block:24px 12px;color:var(--ink)}
 .wyup input[type=file]::file-selector-button{font:inherit;font-weight:650;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-inline-end:12px;cursor:pointer}
+/* Form controls and theme surfaces */
+:root{
+  --field-bg:#fff;--field-line:#8a7f89;--field-focus:#7653aa;
+  --login-button:#26202b;--login-button-ink:#fff;
+}
+html[data-theme="dark"]{
+  --field-bg:#1c1820;--field-line:#817286;--field-focus:#c19cf7;
+  --login-button:#f4df35;--login-button-ink:#211b14;
+}
+#root{min-height:100vh;display:flex;flex-direction:column}
+#root > main{flex:1}
+#root > footer{background:var(--card);color:var(--muted)}
+.field :is(input:not([type=checkbox],[type=radio],[type=color],[type=file],[type=range],[type=hidden]),textarea,select),
+[data-theme="dark"] .field :is(input:not([type=checkbox],[type=radio],[type=color],[type=file],[type=range],[type=hidden]),textarea,select){
+  box-sizing:border-box;width:100%;min-height:46px;padding:10px 13px;
+  border:1px solid var(--field-line);border-radius:11px;background:var(--field-bg);color:var(--ink);font:inherit;
+}
+.field :is(input,textarea,select):focus{
+  border-color:var(--field-focus);outline:2px solid var(--field-focus);outline-offset:2px;
+}
+[data-theme="dark"] .btn:not(.ghost):not(.accent):not(.danger){color:var(--paper)}
+[data-theme="dark"] .zspm .btn:not(.ghost):not(.accent):not(.danger){color:#fff}
+[data-theme="dark"] :is(.adm-side,.empty,.rep){background:var(--card);color:var(--ink)}
+[data-theme="dark"] :is(.subhead.banner,.wyt2,.wytips,.wyt tr.wr:hover td){background:var(--card)}
+[data-theme="dark"] .zspm :is(.panel h2,.wybox h3,.wytop h3,.kpi b,.wyst){color:var(--ink)}
+.teacher-login-card{
+  max-width:32rem;margin:0 auto;padding:clamp(24px,5vw,44px);
+  border-top:3px solid var(--field-focus);
+}
+.teacher-login-card h1{
+  margin:0 0 28px;color:var(--ink);font-family:var(--sans);
+  font-size:clamp(1.65rem,3vw,2.1rem);font-weight:700;line-height:1.15;letter-spacing:-.025em;
+}
+.teacher-login-card .field label{margin-bottom:8px;font-size:.95rem;font-weight:650}
+.teacher-login-card .form{row-gap:22px}
+.teacher-login-card .field input{min-height:52px;font-size:1rem}
+.teacher-login-card .toolbar{display:grid;gap:12px;margin:6px 0 0}
+.teacher-login-card .toolbar .btn{
+  justify-content:center;width:100%;min-height:48px;
+  background:var(--login-button);border-color:var(--login-button);color:var(--login-button-ink);
+  font-size:1rem;font-weight:700;
+}
+[data-theme="dark"] .teacher-login-card .toolbar .btn{color:var(--login-button-ink)}
+.teacher-login-card .status:empty{display:none}
+.teacher-login-card .status.err{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -1538,7 +1583,7 @@ function openTeacherPage(account,session,calendar){
 }
 function teacherLoginView(calendar,message){
   hero(false);
-  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel kontakt"><h1>Logowanie nauczyciela</h1><form id="teacher-login" class="form">'+
+  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card" aria-labelledby="teacher-login-title"><h1 id="teacher-login-title">Logowanie nauczyciela</h1><form id="teacher-login" class="form">'+
     '<div class="field"><label for="teacher-email">Adres e-mail</label><input id="teacher-email" type="email" autocomplete="username" required></div>'+
     '<div class="field"><label for="teacher-password">Hasło</label><input id="teacher-password" type="password" autocomplete="current-password" required></div>'+
     '<div class="toolbar"><button class="btn" type="submit">Zaloguj</button><span id="teacher-status" class="status" role="status"></span></div></form></section>';
