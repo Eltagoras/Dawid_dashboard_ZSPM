@@ -994,11 +994,7 @@ function route(scroll){
   if(h==="ustawienia") return settingsView();
   if(h==="kierunki"){hero(false);home();var section=$("#lista-kierunkow");if(section)section.scrollIntoView({block:"start"});return}
   if(h==="ogloszenia"){hero(false);app().innerHTML=crumb([["Tablica ogłoszeń"]])+board("Tablica ogłoszeń",oglFor(null,null),{where:true,add:true});wireAdd({});return}
-  if((h==="wychowawca"||h==="kalendarz")&&!isLocalAddress()){
-    hero(false);
-    app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel"><h1>Panel wychowawcy</h1><p>Dostęp online będzie możliwy po włączeniu logowania nauczyciela.</p></section>';
-    return;
-  }
+  if((h==="wychowawca"||h==="kalendarz")&&!isLocalAddress()&&S.mode==="local")return teacherOnlineView(h==="kalendarz");
   if(h==="wychowawca") return wychowawcaView();
   if(h==="kalendarz") return kalendarzView();
   if(h.indexOf("k-")===0){var parts=h.slice(2).split("-"),k=kier(parts[0]); if(k){return (parts[1]&&+parts[1]>=1&&+parts[1]<=klasyOf(k).length)?klasaView(k,+parts[1]):kierunekView(k)}}
@@ -1487,14 +1483,123 @@ function wyParse(wb){
 function wyMerge(a,b){var o=JSON.parse(JSON.stringify(a||{}));["oceny","frekwencja","zagrozenia","uwagi"].forEach(function(k){if(b[k]!==undefined)o[k]=b[k]});o.meta=Object.assign({},o.meta||{},b.meta||{});o.wczytano=new Date().toISOString();return o}
 /* --- panel wychowawcy: zakładki, checklisty, konta --- */
 var WY_LOCAL_KEY="zspm-grafika-wychowawca";
+var teacherAccount=null, teacherSessionTimer;
+var TEACHER_SESSION_KEY="zspm-teacher-session";
+var TEACHER_AUTH_URL="https://aevnsieenpyqxxppeksd.supabase.co/auth/v1";
+var TEACHER_PUBLIC_KEY="sb_publishable_zQa2kuMHP5ucGEYKgrA4LA_wOGt1t7G";
+
+function teacherHasRole(account){
+  return !!(account&&account.id&&account.app_metadata&&account.app_metadata.role==="teacher");
+}
+function readTeacherSession(){
+  try{return JSON.parse(sessionStorage.getItem(TEACHER_SESSION_KEY))}catch(e){return null}
+}
+function saveTeacherSession(session){
+  try{
+    if(session)sessionStorage.setItem(TEACHER_SESSION_KEY,JSON.stringify(session));
+    else sessionStorage.removeItem(TEACHER_SESSION_KEY);
+  }catch(e){}
+}
+function teacherAuth(path, options){
+  options=options||{};
+  var headers={apikey:TEACHER_PUBLIC_KEY};
+  if(options.token)headers.Authorization="Bearer "+options.token;
+  if(options.body)headers["Content-Type"]="application/json";
+  return fetch(TEACHER_AUTH_URL+path,{
+    method:options.method||"GET",headers:headers,cache:"no-store",
+    body:options.body?JSON.stringify(options.body):undefined
+  });
+}
+function clearTeacherSession(){
+  clearTimeout(teacherSessionTimer);
+  saveTeacherSession(null);
+  teacherAccount=null;
+  wyLock(false);
+  kalLock(false);
+}
+function openTeacherPage(account,session,calendar){
+  saveTeacherSession(session);
+  teacherAccount=account;
+  clearTimeout(teacherSessionTimer);
+  teacherSessionTimer=setTimeout(function(){
+    clearTeacherSession();
+    if(curHash()==="wychowawca"||curHash()==="kalendarz")route(false);
+  },Math.max(0,session.expires-Date.now()));
+  if(calendar)kalendarzView();else wychowawcaView();
+  var bar=document.createElement("div");
+  bar.className="toolbar noprint";
+  bar.innerHTML='<span class="note">'+esc(account.email||"Konto nauczyciela")+'</span><button type="button" class="btn ghost">Wyloguj</button>';
+  bar.querySelector("button").onclick=function(){
+    clearTeacherSession();
+    route(false);
+    teacherAuth("/logout?scope=local",{method:"POST",token:session.token}).catch(function(){});
+  };
+  app().prepend(bar);
+}
+function teacherLoginView(calendar,message){
+  hero(false);
+  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel kontakt"><h1>Logowanie nauczyciela</h1><form id="teacher-login" class="form">'+
+    '<div class="field"><label for="teacher-email">Adres e-mail</label><input id="teacher-email" type="email" autocomplete="username" required></div>'+
+    '<div class="field"><label for="teacher-password">Hasło</label><input id="teacher-password" type="password" autocomplete="current-password" required></div>'+
+    '<div class="toolbar"><button class="btn" type="submit">Zaloguj</button><span id="teacher-status" class="status" role="status"></span></div></form></section>';
+  var form=$("#teacher-login"),status=$("#teacher-status"),button=form.querySelector("button");
+  if(message)setStatus(status,message,false);
+  form.onsubmit=async function(event){
+    event.preventDefault();
+    var password=$("#teacher-password");
+    var credentials={email:$("#teacher-email").value.trim(),password:password.value};
+    password.value="";
+    button.disabled=true;
+    setStatus(status,"Logowanie…");
+    try{
+      var response=await teacherAuth("/token?grant_type=password",{method:"POST",body:credentials});
+      if(!response.ok)throw new Error(response.status===429?"Za dużo prób. Spróbuj ponownie za chwilę.":"Sprawdź adres e-mail i hasło.");
+      var result=await response.json();
+      if(!teacherHasRole(result.user))throw new Error("To konto nie ma dostępu nauczyciela.");
+      var expires=Date.now()+Number(result.expires_in)*1000;
+      if(!result.access_token||!Number.isFinite(expires)||expires<=Date.now())throw new Error("Nie udało się potwierdzić sesji.");
+      if(form.isConnected)openTeacherPage(result.user,{token:result.access_token,expires:expires},calendar);
+    }catch(error){
+      if(form.isConnected)setStatus(status,error instanceof TypeError?"Nie udało się połączyć z Supabase.":error.message,false);
+    }finally{if(form.isConnected)button.disabled=false}
+  };
+}
+async function teacherOnlineView(calendar){
+  teacherAccount=null;
+  var session=readTeacherSession();
+  if(!session||!session.token||!Number.isFinite(session.expires)||session.expires<=Date.now()){
+    clearTeacherSession();
+    return teacherLoginView(calendar);
+  }
+  hero(false);
+  app().innerHTML='<div id="teacher-check" class="empty" role="status">Sprawdzanie sesji nauczyciela…</div>';
+  var pending=$("#teacher-check");
+  try{
+    var response=await teacherAuth("/user",{token:session.token});
+    if(!pending.isConnected)return;
+    if(response.ok){
+      var account=await response.json();
+      if(!pending.isConnected)return;
+      if(teacherHasRole(account))return openTeacherPage(account,session,calendar);
+    }
+    clearTeacherSession();
+    teacherLoginView(calendar,"Zaloguj się ponownie, aby otworzyć panel.");
+  }catch(error){
+    if(pending.isConnected)teacherLoginView(calendar,"Nie udało się sprawdzić sesji. Spróbuj ponownie.");
+  }
+}
+function teacherDataKey(){
+  return teacherAccount?WY_LOCAL_KEY+":"+teacherAccount.id:WY_LOCAL_KEY;
+}
+
 function isLocalAddress(){
   return location.protocol==="file:"||["localhost","127.0.0.1","[::1]"].includes(location.hostname);
 }
 function wyLocalAvailable(){
-  return isLocalAddress()&&!S.config.egzaminUrl&&S.mode==="local";
+  return S.mode==="local"&&(teacherAccount!==null||(isLocalAddress()&&!S.config.egzaminUrl));
 }
 function wyLocalData(){
-  return Object.assign({dane:null,zapisano:"",listy:[],wyd:[]},LS.get(WY_LOCAL_KEY,null));
+  return Object.assign({dane:null,zapisano:"",listy:[],wyd:[]},LS.get(teacherDataKey(),null));
 }
 async function wyLocalApi(body){
   var state=wyLocalData();
@@ -1512,7 +1617,7 @@ async function wyLocalApi(body){
   }else{
     throw new Error("Ta funkcja wymaga własnego połączenia z Google.");
   }
-  try{localStorage.setItem(WY_LOCAL_KEY,JSON.stringify(state))}
+  try{localStorage.setItem(teacherDataKey(),JSON.stringify(state))}
   catch(e){throw new Error("Nie udało się zapisać danych w tej przeglądarce.")}
   return {ok:true,zapisano:state.zapisano,wyd:body.wyd};
 }
@@ -1520,6 +1625,7 @@ function schoolApi(body){
   return fetch(S.config.egzaminUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(r){if(!r.ok)throw new Error(r.blad||"Błąd");return r})}
 function wyApi(body){
   if(wyLocalAvailable())return wyLocalApi(body);
+  if(!isLocalAddress())return Promise.reject(new Error("Zaloguj się ponownie."));
   return schoolApi(Object.assign({},body,{login:SEC.l||"",haslo:SEC.h}));
 }
 
@@ -1619,7 +1725,7 @@ function wyKonta(){
 var WY={dane:null,zapisano:"",rodzice:false,charts:[],sort:"nr"};
 var WY_C={blue:"#2b66ae",orange:"#f47230",aqua:"#19a7b8",yellow:"#f2a600",crit:"#dc3c3d",warn:"#fbb315",good:"#0aac23",ink:"#191919",ink2:"#666666",grid:"#ececec"};
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("Nie udało się wczytać "+src))};document.head.appendChild(s)})}
-function wyLibs(xlsx){var p=[];if(!window.Chart)p.push(loadScript(egzUrl("vendor/chart.umd.min.js")));if(xlsx&&!window.XLSX)p.push(loadScript(egzUrl("vendor/xlsx.full.min.js")));return Promise.all(p)}
+function wyLibs(xlsx){var p=[];if(!window.Chart)p.push(loadScript("vendor/chart.umd.min.js"));if(xlsx&&!window.XLSX)p.push(loadScript("vendor/xlsx.full.min.js"));return Promise.all(p)}
 function wyFmt(n,d){return n==null||isNaN(n)?"—":Number(n).toFixed(d==null?2:d).replace(".",",")}
 function wyMean(a){a=a.filter(function(x){return x!=null&&!isNaN(x)});return a.length?a.reduce(function(s,x){return s+x},0)/a.length:null}
 /* wyliczenia */
@@ -1657,14 +1763,14 @@ function wyOpenLocal(){
     if(!out.isConnected)return;
     var state=wyLocalData();
     WY.dane=state.dane;WY.listy=state.listy;WY.zapisano=state.zapisano;
-    WY.konto={nazwa:"Tryb lokalny",admin:true};WY.konta=[];
+    WY.konto={nazwa:teacherAccount?teacherAccount.email:"Tryb lokalny",admin:true};WY.konta=[];
     WY.tab="analiza";WY.lista=null;
     wyRender();
   }).catch(function(e){if(out.isConnected)out.textContent=e.message||"Nie udało się wczytać panelu."});
   confirmBtn($("#wy-local-clear"),function(){
-    try{localStorage.removeItem(WY_LOCAL_KEY)}
+    try{localStorage.removeItem(teacherDataKey())}
     catch(e){return setStatus($("#wy-local-status"),"Nie udało się usunąć danych.",false)}
-    wychowawcaView();
+    if(teacherAccount)route(false);else wychowawcaView();
   });
 }
 function wychowawcaView(){
@@ -1672,7 +1778,7 @@ function wychowawcaView(){
   secClear();
   app().innerHTML='<div class="zspm">'+crumb([["Panel wychowawcy"]])+'<div class="zsband"><div class="zslogo"><img src="'+egzUrl("assets/zspm-logo.webp")+'" alt="Logo ZSPM Katowice im. Armii Krajowej"></div><div class="zstxt"><div class="zsschool">Zespół Szkół Poligraficzno-Mechanicznych<br>im. Armii Krajowej w Katowicach</div><h1>Panel wychowawcy</h1><p id="wy-sub">Analiza klasy na podstawie zestawień z dziennika. Strona tylko dla wychowawcy.</p></div></div>'+
    (S.config.egzaminUrl||wyLocalAvailable()?'<div class="toolbar noprint"><a class="btn ghost" href="#kalendarz">Kalendarz wychowawcy</a></div>':"")+
-   (S.config.egzaminUrl?'<div class="toolbar wtool noprint"><input type="text" id="wy-l" placeholder="Login (konto główne: puste)" autocomplete="username" autocapitalize="off" maxlength="30" style="max-width:220px"><input type="password" id="wy-h" placeholder="Hasło" autocomplete="off" value="" style="max-width:240px"><button class="btn" id="wy-go">Otwórz panel</button><span class="status" id="wy-st"></span></div>'+secBar("wy-sec","Panel otwarty").replace('class="secbar','style="display:none" class="secbar')+'<div id="wy-out"></div>':(wyLocalAvailable()?'<div class="panel noprint" style="margin-bottom:var(--space-section)"><h2>Tryb lokalny</h2><p>Dane klasy i checklisty zapisują się w tej przeglądarce. Dostęp do nich ma osoba korzystająca z tego samego profilu przeglądarki.</p><div class="toolbar"><button class="btn ghost" id="wy-local-clear">Wyczyść dane panelu</button><span class="status" id="wy-local-status"></span></div></div><div id="wy-out">Wczytywanie panelu…</div>':'<div class="empty">Panel działa lokalnie lub po połączeniu z własnym arkuszem Google.</div>'))+'<div class="zsfoot">Zespół Szkół Poligraficzno-Mechanicznych im. Armii Krajowej w Katowicach · Technikum nr 18</div></div>';
+   (S.config.egzaminUrl&&!wyLocalAvailable()?'<div class="toolbar wtool noprint"><input type="text" id="wy-l" placeholder="Login (konto główne: puste)" autocomplete="username" autocapitalize="off" maxlength="30" style="max-width:220px"><input type="password" id="wy-h" placeholder="Hasło" autocomplete="off" value="" style="max-width:240px"><button class="btn" id="wy-go">Otwórz panel</button><span class="status" id="wy-st"></span></div>'+secBar("wy-sec","Panel otwarty").replace('class="secbar','style="display:none" class="secbar')+'<div id="wy-out"></div>':(wyLocalAvailable()?'<div class="panel noprint" style="margin-bottom:var(--space-section)"><h2>Dane na tym urządzeniu</h2><p>Dane klasy i checklisty zapisują się w tej przeglądarce. Dostęp do nich ma osoba korzystająca z tego samego profilu przeglądarki.</p><div class="toolbar"><button class="btn ghost" id="wy-local-clear">Wyczyść dane panelu</button><span class="status" id="wy-local-status"></span></div></div><div id="wy-out">Wczytywanie panelu…</div>':'<div class="empty">Panel działa lokalnie lub po połączeniu z własnym arkuszem Google.</div>'))+'<div class="zsfoot">Zespół Szkół Poligraficzno-Mechanicznych im. Armii Krajowej w Katowicach · Technikum nr 18</div></div>';
   if(wyLocalAvailable())return wyOpenLocal();
   var go=$("#wy-go");if(!go)return;
   go.onclick=function(){
@@ -1690,7 +1796,7 @@ function wychowawcaView(){
   };
   $("#wy-h").onkeydown=function(e){if(e.key==="Enter")go.click()};
 }
-function wyLock(){secClear();WY.dane=null;WY.konto=null;WY.listy=[];WY.konta=[];WY.lista=null;WY.charts.forEach(function(c){try{c.destroy()}catch(e){}});WY.charts=[];if(location.hash==="#wychowawca")wychowawcaView()}
+function wyLock(render){secClear();WY.dane=null;WY.konto=null;WY.listy=[];WY.konta=[];WY.lista=null;WY.charts.forEach(function(c){try{c.destroy()}catch(e){}});WY.charts=[];if(render!==false&&location.hash==="#wychowawca")wychowawcaView()}
 
 
 
@@ -1769,7 +1875,7 @@ function kalendarzView(){
   hero(false);secClear();KAL.wyd=[];KAL.konto=null;
   var t=new Date();KAL.y=t.getFullYear();KAL.m=t.getMonth();KAL.widok=window.innerWidth<720?"lista":"miesiac";
   app().innerHTML=crumb([["Wychowawca","wychowawca"],["Kalendarz"]])+'<div class="subhead" style="--c:#33689e"><div class="ico">'+KAL_ICO+'</div><div class="grow"><h1>Kalendarz</h1><p>'+(wyLocalAvailable()?"Wydarzenia zapisują się w tej przeglądarce.":"Zaloguj się, aby otworzyć swój kalendarz w arkuszu Google.")+'</p></div></div>'+
-   (S.config.egzaminUrl?'<div class="toolbar wtool ktool noprint"><input type="text" id="kal-l" placeholder="Login (konto główne: puste)" autocomplete="username" autocapitalize="off" maxlength="30" style="width:250px;max-width:100%"><input type="password" id="kal-h" placeholder="Hasło" autocomplete="off" style="max-width:240px"><button class="btn" id="kal-go">Otwórz kalendarz</button><span class="status" id="kal-st"></span></div>'+secBar("kal-sec","Kalendarz otwarty").replace('class="secbar','style="display:none" class="secbar')+'<div id="kal-out"></div>':(wyLocalAvailable()?'<div id="kal-out"></div>':'<div class="empty">Kalendarz wymaga lokalnej kopii lub własnego arkusza Google.</div>'));
+   (S.config.egzaminUrl&&!wyLocalAvailable()?'<div class="toolbar wtool ktool noprint"><input type="text" id="kal-l" placeholder="Login (konto główne: puste)" autocomplete="username" autocapitalize="off" maxlength="30" style="width:250px;max-width:100%"><input type="password" id="kal-h" placeholder="Hasło" autocomplete="off" style="max-width:240px"><button class="btn" id="kal-go">Otwórz kalendarz</button><span class="status" id="kal-st"></span></div>'+secBar("kal-sec","Kalendarz otwarty").replace('class="secbar','style="display:none" class="secbar')+'<div id="kal-out"></div>':(wyLocalAvailable()?'<div id="kal-out"></div>':'<div class="empty">Kalendarz wymaga lokalnej kopii lub własnego arkusza Google.</div>'));
   if(wyLocalAvailable()){
     KAL.wyd=wyLocalData().wyd;KAL.konto={nazwa:"Tryb lokalny"};return kalRender();
   }
@@ -1787,7 +1893,7 @@ function kalendarzView(){
   };
   $("#kal-h").onkeydown=function(e){if(e.key==="Enter")go.click()};
 }
-function kalLock(){secClear();KAL.wyd=[];KAL.konto=null;var o=$(".kmod");if(o)o.remove();if(location.hash==="#kalendarz")kalendarzView()}
+function kalLock(render){secClear();KAL.wyd=[];KAL.konto=null;var o=$(".kmod");if(o)o.remove();if(render!==false&&location.hash==="#kalendarz")kalendarzView()}
 function kalRender(){
   var out=$("#kal-out");if(!out||!KAL.konto)return;
   var dzis=kalDs(new Date()),y=KAL.y,m=KAL.m,first=new Date(y,m,1),off=(first.getDay()+6)%7,start=kalDs(new Date(y,m,1-off)),dim=new Date(y,m+1,0).getDate(),tyg=Math.ceil((off+dim)/7),end=kalAdd(start,tyg*7-1);
