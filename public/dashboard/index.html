@@ -598,6 +598,42 @@ html[data-theme="dark"]{
 [data-theme="dark"] .teacher-login-card .toolbar .btn{color:var(--login-button-ink)}
 .teacher-login-card .status:empty{display:none}
 .teacher-login-card .status.err{color:var(--bad)}
+/* Identity and shared controls for the teacher area */
+.school-logo{
+  display:block;width:clamp(112px,17vw,144px);height:auto;padding:10px;
+  background:#fff;border:1px solid #e6e9ed;border-radius:12px;
+}
+.teacher-login-card .school-logo{margin-bottom:24px}
+.teacher-login-card h1{margin-bottom:12px}
+.teacher-login-help{margin:0 0 28px;color:var(--muted);max-width:45ch}
+.teacher-session{justify-content:space-between;margin-bottom:var(--space-card,32px)}
+.teacher-session .note{font-size:.875rem}
+.zsband{
+  background:var(--card);color:var(--ink);border:1px solid var(--line);
+  border-inline-start:4px solid #19829a;box-shadow:var(--sh);align-items:center;
+}
+.zsband .zslogo{background:none;box-shadow:none;padding:0}
+.zsband .zslogo img{height:auto}
+.zstxt h1{color:var(--ink);margin:0 0 8px;line-height:1.15}
+.zstxt p,.zsfoot{color:var(--muted)}
+.zsfoot{border-top-color:var(--line)}
+#wy-main > .panel + .empty{margin-top:var(--space-card,32px)}
+[data-theme="dark"] :is(.tabs,.wlgrid .wlc,.wybox,.kpi,.kday,.kbar,.wlf,.kmodbox,.wytips,.wyt2){
+  background:var(--card);color:var(--ink);border-color:var(--line);
+}
+[data-theme="dark"] .tabs button{color:var(--muted)}
+[data-theme="dark"] .tabs button:hover{color:var(--ink)}
+[data-theme="dark"] .tabs button.on{background:#a1e4eb;color:#10232b}
+[data-theme="dark"] .btn.ghost,[data-theme="dark"] .zspm .btn.ghost{
+  background:var(--card);color:var(--ink);border-color:var(--field-line);
+}
+[data-theme="dark"] .btn.ghost:hover,[data-theme="dark"] .zspm .btn.ghost:hover{
+  background:color-mix(in srgb,var(--card) 86%,var(--ink));
+}
+[data-theme="dark"] .wysg code,[data-theme="dark"] .wytips code{
+  background:var(--field-bg);color:var(--ink);
+}
+@media(max-width:540px){.zsband{align-items:flex-start;flex-direction:column;gap:16px}}
 </style>
 </head>
 <body>
@@ -1572,18 +1608,19 @@ function openTeacherPage(account,session,calendar){
   },Math.max(0,session.expires-Date.now()));
   if(calendar)kalendarzView();else wychowawcaView();
   var bar=document.createElement("div");
-  bar.className="toolbar noprint";
+  bar.className="toolbar teacher-session noprint";
   bar.innerHTML='<span class="note">'+esc(account.email||"Konto nauczyciela")+'</span><button type="button" class="btn ghost">Wyloguj</button>';
   bar.querySelector("button").onclick=function(){
     clearTeacherSession();
     route(false);
     teacherAuth("/logout?scope=local",{method:"POST",token:session.token}).catch(function(){});
   };
-  app().prepend(bar);
+  var trail=$(".crumb",app());
+  if(trail)trail.after(bar);else app().prepend(bar);
 }
 function teacherLoginView(calendar,message){
   hero(false);
-  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card" aria-labelledby="teacher-login-title"><h1 id="teacher-login-title">Logowanie nauczyciela</h1><form id="teacher-login" class="form">'+
+  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card" aria-labelledby="teacher-login-title"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="555" height="324"><h1 id="teacher-login-title">Logowanie nauczyciela</h1><p class="teacher-login-help" id="teacher-login-help">Hasło chroni dostęp do panelu wychowawcy, w którym możesz analizować raporty z dziennika i prowadzić checklisty. Konto zakłada administrator Dashboardu. Jeśli potrzebujesz dostępu lub nowego hasła, skontaktuj się z administratorem.</p><form id="teacher-login" class="form" aria-describedby="teacher-login-help">'+
     '<div class="field"><label for="teacher-email">Adres e-mail</label><input id="teacher-email" type="email" autocomplete="username" required></div>'+
     '<div class="field"><label for="teacher-password">Hasło</label><input id="teacher-password" type="password" autocomplete="current-password" required></div>'+
     '<div class="toolbar"><button class="btn" type="submit">Zaloguj</button><span id="teacher-status" class="status" role="status"></span></div></form></section>';
@@ -1821,7 +1858,7 @@ function wyOpenLocal(){
 function wychowawcaView(){
   hero(false);
   secClear();
-  app().innerHTML='<div class="zspm">'+crumb([["Panel wychowawcy"]])+'<div class="zsband"><div class="zslogo"><img src="'+egzUrl("assets/zspm-logo.webp")+'" alt="Logo ZSPM Katowice im. Armii Krajowej"></div><div class="zstxt"><div class="zsschool">Zespół Szkół Poligraficzno-Mechanicznych<br>im. Armii Krajowej w Katowicach</div><h1>Panel wychowawcy</h1><p id="wy-sub">Analiza klasy na podstawie zestawień z dziennika. Strona tylko dla wychowawcy.</p></div></div>'+
+  app().innerHTML='<div class="zspm">'+crumb([["Panel wychowawcy"]])+'<div class="zsband"><div class="zslogo"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="555" height="324"></div><div class="zstxt"><h1>Panel wychowawcy</h1><p id="wy-sub">Analiza klasy na podstawie zestawień z dziennika. Strona tylko dla wychowawcy.</p></div></div>'+
    (S.config.egzaminUrl||wyLocalAvailable()?'<div class="toolbar noprint"><a class="btn ghost" href="#kalendarz">Kalendarz wychowawcy</a></div>':"")+
    (S.config.egzaminUrl&&!wyLocalAvailable()?'<div class="toolbar wtool noprint"><input type="text" id="wy-l" placeholder="Login (konto główne: puste)" autocomplete="username" autocapitalize="off" maxlength="30" style="max-width:220px"><input type="password" id="wy-h" placeholder="Hasło" autocomplete="off" value="" style="max-width:240px"><button class="btn" id="wy-go">Otwórz panel</button><span class="status" id="wy-st"></span></div>'+secBar("wy-sec","Panel otwarty").replace('class="secbar','style="display:none" class="secbar')+'<div id="wy-out"></div>':(wyLocalAvailable()?'<div class="panel noprint" style="margin-bottom:var(--space-section)"><h2>Dane na tym urządzeniu</h2><p>Dane klasy i checklisty zapisują się w tej przeglądarce. Dostęp do nich ma osoba korzystająca z tego samego profilu przeglądarki.</p><div class="toolbar"><button class="btn ghost" id="wy-local-clear">Wyczyść dane panelu</button><span class="status" id="wy-local-status"></span></div></div><div id="wy-out">Wczytywanie panelu…</div>':'<div class="empty">Panel działa lokalnie lub po połączeniu z własnym arkuszem Google.</div>'))+'<div class="zsfoot">Zespół Szkół Poligraficzno-Mechanicznych im. Armii Krajowej w Katowicach · Technikum nr 18</div></div>';
   if(wyLocalAvailable())return wyOpenLocal();
@@ -2072,7 +2109,7 @@ function wySciaga(){
 }
 function wyUpload(){
   return '<details class="panel wyup noprint" '+(WY.dane?'':'open')+'><summary><b>Wczytaj zestawienia z dziennika</b> <span class="note">— pliki .xlsx: rozkład ocen, frekwencja, przewidywane oceny niedostateczne, uwagi i pochwały</span></summary>'+
-   '<p class="note">Wybierz naraz wszystkie pliki wyeksportowane z dziennika. Strona rozpozna je sama i pokaże podgląd. Dane zostaną zapisane zgodnie z wybranym trybem: lokalnie w tej przeglądarce lub w Twoim arkuszu Google.</p>'+
+   '<p class="note">Wybierz pliki Excel wyeksportowane z dziennika. Przed zapisem zobaczysz, które zestawienia udało się rozpoznać. Dane zostaną zapisane zgodnie z wybranym trybem: lokalnie w tej przeglądarce lub w Twoim arkuszu Google.</p>'+
    '<input type="file" id="wy-f" multiple accept=".xlsx,.xls"><div id="wy-prev"></div></details>';
 }
 function wyAnaliza(){
@@ -2083,7 +2120,7 @@ function wyAnaliza(){
   var kp=function(v,l,cls,sub){return '<div class="kpi '+(cls||"")+'"><b>'+v+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'};
   var zc=S.przedm.filter(function(p){return p.zagr}).sort(function(a,b){return b.zagr-a.zagr});
   var hz=[0,0,0,0];S.uczniowie.forEach(function(u){hz[Math.min(3,u.zagr.length)]++});
-  out.innerHTML=wySciaga()+wyUpload()+
+  out.innerHTML=wyUpload()+wySciaga()+
    '<div class="wybar noprint"><label class="sw"><input type="checkbox" id="wy-par" '+(P?"checked":"")+'><span></span> Widok dla rodziców <em>(bez nazwisk i danych pojedynczych uczniów)</em></label><button class="btn ghost sm" id="wy-pr">🖨 Drukuj / zapisz PDF</button></div>'+
    (P?'<div class="pnote">Widok dla rodziców — pokazane są wyłącznie dane zbiorcze klasy.</div>':'')+
    '<div class="kpis">'+kp(K.n,"uczniów")+kp(wyFmt(K.sr),"średnia ocen klasy","","średnia ze średnich uczniów")+kp(wyFmt(K.frek,1)+"%","frekwencja klasy",K.frek!=null&&K.frek<80?"warn":"")+
