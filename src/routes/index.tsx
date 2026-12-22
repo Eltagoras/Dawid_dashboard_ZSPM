@@ -86,12 +86,12 @@ function Index() {
   return (
     <main className="h-dvh w-full overflow-hidden">
       {unavailable && (
-        <p className="p-6">Nie udało się wczytać strony. <a className="underline" href="/dashboard/index.html?v=frekwencja-20261222c">Otwórz dashboard bezpośrednio</a></p>
+        <p className="p-6">Nie udało się wczytać strony. <a className="underline" href="/dashboard/index.html?v=frekwencja-20261223a">Otwórz dashboard bezpośrednio</a></p>
       )}
       <iframe
         style={{ display: unavailable ? "none" : "block", height: "100dvh", width: "100%" }}
         ref={frameRef}
-        src="/dashboard/index.html?v=frekwencja-20261222c"
+        src="/dashboard/index.html?v=frekwencja-20261223a"
         title="Pracownia grafiki, reklamy i druku"
         className="block h-full w-full border-0"
       />
