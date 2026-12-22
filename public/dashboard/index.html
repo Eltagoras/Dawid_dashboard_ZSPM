@@ -756,6 +756,12 @@ html[data-theme="dark"] :is(.gapNotice,.gapLink,.gapFlag){--alert:#ffd18b}
 @media(max-width:850px){.calendarSplit,.proof{grid-template-columns:1fr}.calendarSplit aside{padding:0;border:none}.proof form{max-height:none}.calendarSplit aside>div{max-height:125px}.classTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.zspm .localInfo:not([open]){margin:0 0 12px}.day{padding:1px;min-height:34px}.schoolTabs{gap:14px;row-gap:0;font-size:.91rem}.diary .eventChip{height:8px;font-size:0}.views button{padding:4px 6px}.importBox #pickReports{width:100%}.zspm .zsband{padding:15px;gap:8px}.zstxt h1{font-size:1.25rem}.zstxt p{font-size:.84rem}.selectors label{width:100%}.paperScroll{max-height:66vh}}
 
 .attendanceLink{margin:18px 0;gap:16px;flex-wrap:wrap}.attendanceLink h3,.attendanceLink p{margin:0}.attendanceLink p{margin-top:5px}
+.attPct{display:inline-block;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:8px;font-size:.9rem;font-weight:700;white-space:nowrap;line-height:1.55}
+.attPct.red{background:#bd1735;color:white}.attPct.orange{background:#ff993b;color:#381500}.attPct.teal{background:#39d9cf;color:#003d3a}.attPct.green{background:#00dc62;color:#003415}
+.attKey,.attRow{display:flex;align-items:center;gap:12px}.attKey{flex-wrap:wrap;margin:15px 0}.attRow{justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+#oson{margin:28px 0;padding-top:20px;border-top:1px solid var(--line)}#oson h3{margin:0}
+#periodPanel .attShow{color:var(--teacher-accent);background:transparent;cursor:pointer;font:inherit;font-weight:600;border:0;padding:6px 0}#periodPanel .attShow:hover{text-decoration:underline}
+#periodPanel .attRoster td{vertical-align:middle}#periodPanel .attRoster td:last-child{text-align:right}
 #riskPanel table{width:100%;min-width:610px;font-variant-numeric:tabular-nums}
 #riskPanel td{vertical-align:top;padding:9px 12px}
 #riskPanel .person td{border-top:2px solid var(--line)}
@@ -2151,7 +2157,7 @@ function mountRisks(R,files){
    return entries.map(([name,grade],i)=>{
     const subject=subjects.get(norm(name)),pct=subject&&match?.length===1?match[0].by[subject]?.pct:null;
     return '<tr class="'+(i?"continuation":"person")+'" data-nr="'+Number(u.nr)+'">'+(i?"":'<td'+span+'>'+Number(u.nr)+'. '+esc(u.kto)+'</td><td'+span+' class="total">'+u.fail.length+'</td><td'+span+' class="total">'+u.nk.length+'</td>')+
-    '<td><div class="riskSubject"><b class="'+(grade==="1"?"one":"nk")+'">'+grade+'</b>'+esc(name)+'</div></td>'+(period?'<td class="percent">'+(Number.isFinite(pct)?wyFmt(pct)+"%":"—")+'</td>':'')+'</tr>';
+    '<td><div class="riskSubject"><b class="'+(grade==="1"?"one":"nk")+'">'+grade+'</b>'+esc(name)+'</div></td>'+(period?'<td class="percent">'+attendanceBadge(pct)+'</td>':'')+'</tr>';
    }).join("");
   }).join("");
  }
@@ -2206,7 +2212,8 @@ function sortCell(a,b,dir){
 }
 function sortableTables(el){
  $$("table.reportTable:not(#riskPanel table)",el).forEach(t=>Array.from(t.tHead.rows[0].cells).forEach((h,i)=>{
-  const b=document.createElement("button");b.className="sortHead";b.textContent=h.textContent+" ↕";h.replaceChildren(b);
+  if(h.hasAttribute("data-static"))return;
+   const b=document.createElement("button");b.className="sortHead";b.textContent=h.textContent+" ↕";h.replaceChildren(b);
   b.onclick=()=>{
    const dir=h.getAttribute("aria-sort")==="ascending"?-1:1;
    $$("th",t).forEach(x=>x.removeAttribute("aria-sort"));h.setAttribute("aria-sort",dir===1?"ascending":"descending");
@@ -2248,6 +2255,26 @@ function showAttendance(d){
  $("#pickReports").textContent="Wgraj plik";
  if(d?.periods.length)attendanceView(d.periods);
 }
+function attendanceBadge(n){
+ if(!Number.isFinite(n))return "—";
+ const tone=n<=50?"red":n<=65?"orange":n<=75?"teal":"green";
+ return '<span class="attPct '+tone+'">'+wyFmt(n)+'%</span>';
+}
+function attendanceList(file,chosen,sub){
+ const total="Wszystkie wpisy",overall=u=>u.by[total]?.pct;
+ const low=file.rows.filter(u=>Number.isFinite(overall(u))&&overall(u)<=51).sort((a,b)=>overall(a)-overall(b));
+ const extra=sub!==total;
+ const table='<div class="reportScroll"><table class="reportTable attRoster"><thead><tr><th>Nr</th><th>Uczeń</th><th>Frekwencja ogólna</th>'+(extra?'<th>'+esc(wyNazwa(sub))+'</th>':'')+'<th data-static>Przedmioty</th></tr></thead><tbody>'+
+ chosen.map(u=>'<tr><td>'+Number(u.nr)+'</td><td>'+esc(u.kto)+'</td><td>'+attendanceBadge(overall(u))+'</td>'+(extra?'<td>'+attendanceBadge(u.by[sub].pct)+'</td>':'')+'<td><button class="attShow" data-student="'+Number(u.nr)+'">Zobacz rozkład →</button></td></tr>').join("")+'</tbody></table></div>';
+ const oson='<section id="oson"><h3>OSON · '+low.length+'</h3><p class="note">Frekwencja ogólna od 0 do 51% włącznie · cała klasa · '+esc(periodLabel(file))+'</p>'+
+ (!file.subjects.includes(total)?'Brak frekwencji ogólnej w tym pliku.':low.length?low.map(u=>'<div class="attRow"><span>'+Number(u.nr)+'. '+esc(u.kto)+'</span>'+attendanceBadge(overall(u))+'</div>').join(""):'Nikt w klasie nie ma frekwencji w tym zakresie.')+'</section>';
+ return '<div class="attKey"><span class="attPct red">0–50%</span><span class="attPct orange">powyżej 50 do 65%</span><span class="attPct teal">powyżej 65 do 75%</span><span class="attPct green">powyżej 75%</span></div>'+table+oson;
+}
+function attendanceDetails(file,u){
+ const subjects=file.subjects.filter(s=>s!=="Wszystkie wpisy").sort((a,b)=>sortCell(u.by[a].pct,u.by[b].pct,1)||a.localeCompare(b,"pl"));
+ const box=kalModal('<div class="spread"><h2>'+esc(u.kto)+'</h2><button class="quiet" type="button">Zamknij</button></div><p>'+esc(periodLabel(file))+'</p><div class="attRow"><b>Frekwencja ogólna</b>'+attendanceBadge(u.by["Wszystkie wpisy"]?.pct)+'</div><h3>Wszystkie przedmioty</h3><p class="note">„—” oznacza brak danych o frekwencji.</p>'+subjects.map(s=>'<div class="attRow"><span>'+esc(wyNazwa(s))+'</span>'+attendanceBadge(u.by[s].pct)+'</div>').join(""));
+ const close=$(".quiet",box);close.onclick=()=>box.remove();close.focus();
+}
 function attendanceView(files){
  const el=$("#periodPanel");
  const all=files;
@@ -2255,20 +2282,27 @@ function attendanceView(files){
  const render=()=>{
   const file=all[$("#period").value],q=$("#pdfQuery").value.toLowerCase().trim(),sub=$("#pdfSubject").value;
   const list=file.rows.filter(x=>!q||x.kto.toLowerCase().includes(q)||String(x.nr)===q);
-  let rows,chart,txt;
+  let rows,chart,txt,roster="";
   if(file.single){
    rows=[["Nr","Uczeń","Pojedyncze nieobecności"],...list.map(u=>[u.nr,u.kto,u.count])];
    txt=list.reduce((s,u)=>s+u.count,0)+" pojedynczych nieobecności · "+list.length+" os. · suma za cały okres. Zestawienie nie zawiera dat poszczególnych lekcji.";
    chart=reportChart("Najwięcej pojedynczych lekcji",list.slice().sort((a,b)=>b.count-a.count).slice(0,6).map(u=>[u.kto,u.count]),Math.max(...list.map(x=>x.count),1));
   }else{
    const chosen=list.filter(u=>!$("#under80").checked||u.by[sub].pct!=null&&u.by[sub].pct<80);
+   roster=attendanceList(file,chosen,sub);
    const pcts=chosen.map(u=>u.by[sub].pct).filter(Number.isFinite);
-   txt=(pcts.length?wyFmt(wyMean(pcts))+"% · średnia z "+pcts.length+" wyników":"Brak odnotowanej frekwencji")+" · "+(chosen.length-pcts.length)+" bez wyniku. Kolumny według symboli VULCAN.";
+   txt=(pcts.length?wyFmt(wyMean(pcts))+"% · średnia z "+pcts.length+" wyników":"Brak odnotowanej frekwencji")+" · "+(chosen.length-pcts.length)+" bez wyniku.";
    rows=[["Nr","Uczeń","Frekwencja",...attendanceSymbols],...chosen.map(u=>[u.nr,u.kto,u.by[sub].pct==null?"—":wyFmt(u.by[sub].pct)+"%",...u.by[sub].v])];
    const bars=file.subjects.filter(s=>s!=="Wszystkie wpisy").map(s=>[s,wyMean(chosen.map(u=>u.by[s].pct).filter(Number.isFinite))]).filter(x=>Number.isFinite(x[1])).sort((a,b)=>a[1]-b[1]);
    chart=bars.length?reportChart("Najniższe średnie frekwencje (%) · wybrane osoby",bars.slice(0,6).map(([s,v])=>[s,+v.toFixed(2)]),100):"";
   }
-  $("#periodResult").innerHTML='<p>'+esc(txt)+'</p><div class="reportScroll">'+reportTable(rows)+'</div>'+chart;
+  const result=$("#periodResult");
+  const counts='<div class="reportScroll">'+reportTable(rows)+'</div>';
+  result.innerHTML='<p>'+esc(txt)+'</p>'+(file.single?counts:roster+'<details class="guide"><summary>Liczba wpisów według symboli VULCAN</summary>'+counts+'</details>')+chart;
+  result.onclick=e=>{
+   const button=e.target.closest("[data-student]");
+   if(button)attendanceDetails(file,file.rows.find(u=>u.nr===Number(button.dataset.student)));
+  };
   sortableTables($("#periodResult"));
  };
  $("#period").selectedIndex=Math.max(0,all.findIndex(p=>periodKey(p)===WY.dane.activePeriod));
@@ -2761,7 +2795,7 @@ function wyRender(){
  const items=[["klasyfikacja","Klasyfikacja / Analiza / Raporty"]];
  if(D?.klasyfikacja)items.push(["students","Uczniowie"]);
  items.push(["attendance","Frekwencja"]);
- if(hasReports(D))items.push(["analiza","Pozostałe zestawienia"]);
+ if(D?.oceny||D?.uwagi||D?.zagrozenia)items.push(["analiza","Pozostałe zestawienia"]);
  items.push(["parents","Widok dla rodziców"],["narzedzia","Narzędzia"],["notes","Notatki"]);
  out.innerHTML='<nav class="schoolTabs">'+items.map(([id,label])=>'<button data-wyt="'+id+'" '+(id==="parents"?'disabled title="W przygotowaniu"':id===(["listy","board"].includes(t)?"narzedzia":t)?'aria-current="page"':'')+'>'+label+'</button>').join("")+'</nav><div id="wy-main"></div>';
  $$("[data-wyt]",out).forEach(b=>b.onclick=()=>{WY.tab=b.dataset.wyt;wyRender()});
@@ -3123,7 +3157,8 @@ function wySciaga(){
  [...WY_PLIKI,{f:"Uczniowie opuszczający pojedyncze lekcje.pdf",w:"liczba opuszczonych pojedynczych lekcji w całym wybranym okresie"}].map((x,i)=>'<li><b>'+esc(x.f)+(i===2?" lub PDF":"")+'</b><br>'+base+paths[i]+'<br><span class="note">'+esc(x.w)+'</span></li>').join("")+'</ol></details>';
 }
 function wyUpload(){
- return '<div class="importBox"><div><h2>'+(WY.dane?"Dodaj zestawienie":"Wgraj plik")+'</h2><span class="note">Excel lub PDF z dziennika · tylko na czas tej sesji</span></div><button class="btn" type="button" id="pickReports">Wczytaj pliki</button><input id="wy-f" hidden type="file" multiple accept=".xlsx,.xls,.pdf">'+(WY.dane?'<button class="quiet" id="editNames">Sprawdź nazwiska</button><button class="quiet" id="clearReports">Wyczyść analizę</button>':'')+'<div role="status" id="wy-prev"></div></div>';
+ const loaded=WY.tab==="attendance"?WY.dane?.periods?.length:WY.dane&&(WY.dane.klasyfikacja||WY.dane.showAttendanceLink||WY.dane.oceny||WY.dane.uwagi||WY.dane.zagrozenia);
+ return '<div class="importBox"><div><h2>'+(loaded?"Dodaj zestawienie":"Wgraj plik")+'</h2><span class="note">Excel lub PDF z dziennika · tylko na czas tej sesji</span></div><button class="btn" type="button" id="pickReports">Wczytaj pliki</button><input id="wy-f" hidden type="file" multiple accept=".xlsx,.xls,.pdf">'+(loaded?'<button class="quiet" id="editNames">Sprawdź nazwiska</button><button class="quiet" id="clearReports">Wyczyść analizę</button>':'')+'<div role="status" id="wy-prev"></div></div>';
 }
 async function attendancePdf(buffer){
  const lib=await import("./vendor/pdf.min.mjs");
@@ -3218,7 +3253,7 @@ function editRoster(){
 }
 function attendanceLink(){
  const files=WY.dane?.periods;
- if(!files?.length||WY.tab==="attendance")return;
+ if(!files?.length||WY.tab==="attendance"||WY.dane.klasyfikacja||!WY.dane.showAttendanceLink)return;
  const box=document.createElement("section");
  box.className="panel spread attendanceLink";
  box.innerHTML='<div><h3>Frekwencja</h3><p class="note"></p></div><button type="button" class="btn" id="openAttendance">Zobacz rozkład frekwencji →</button>';
@@ -3236,7 +3271,7 @@ function wyBindUpload(){
  const f=$("#wy-f"),pv=$("#wy-prev");
  $("#pickReports").onclick=()=>f.click();
  if($("#editNames"))$("#editNames").onclick=editRoster;
- if($("#clearReports"))$("#clearReports").onclick=()=>{WY.dane=null;WY.S=null;WY.tab="klasyfikacja";wyRender()};
+ if($("#clearReports"))$("#clearReports").onclick=()=>{WY.dane=null;WY.S=null;WY.tab=WY.tab==="attendance"?"attendance":"klasyfikacja";wyRender()};
  f.onchange=async()=>{
   const files=Array.from(f.files);if(!files.length)return;
   f.value="";
@@ -3263,6 +3298,7 @@ function wyBindUpload(){
    const groups=[next.klasyfikacja?.klasa,next.meta?.klasa,...next.periods.map(p=>p.group)].filter(Boolean).map(s=>s.split(/\s/)[0].toLowerCase());
    if(new Set(groups).size>1)throw Error("Pliki dotyczą różnych klas. Wyczyść analizę przed zmianą klasy.");
    if(!pv.isConnected||!activeVault(vault))return;
+   if(WY.tab!=="attendance"&&next.periods.length)next.showAttendanceLink=true;
    reportNames(next);WY.dane=next;WY.tab=!count&&next.periods.length&&WY.tab==="attendance"?"attendance":hasReports(next)&&!next.klasyfikacja&&!next.periods.length?"analiza":"klasyfikacja";wyRender();$("#wy-out").scrollIntoView({block:"start"});
   }catch(e){if(pv.isConnected){pv.textContent=e.message;$("#pickReports").disabled=false}}
  };
