@@ -91,7 +91,7 @@ function Index() {
       <iframe
         style={{ display: unavailable ? "none" : "block", height: "100dvh", width: "100%" }}
         ref={frameRef}
-        src="/dashboard/index.html?v=eksport-2026-2"
+        src="/dashboard/index.html?v=panel-2026-12-22b"
         title="Pracownia grafiki, reklamy i druku"
         className="block h-full w-full border-0"
       />

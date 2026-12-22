@@ -39,3 +39,10 @@ dist-ssr
 Zestawienie*.xlsx
 Zestawienie*.xls
 Wykaz_uwag_pochwa*.xlsx
+
+# Personal text notes and school reports
+/*.txt
+Zestawienie*.pdf
+Klasyfikacja*.docx
+Klasyfikacja*.pdf
+/Analiza.pdf

@@ -97,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg?v=zspm-pen", type: "image/svg+xml" },
+      { rel: "icon", href: "/dashboard/assets/pioro-zspm.png", type: "image/png", sizes: "128x128" },
     ],
   }),
   shellComponent: RootShell,
