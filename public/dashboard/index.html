@@ -2348,8 +2348,33 @@ function openTeacherPage(account,session,calendar){
 }
 const teacherReturnURL="https://archive-to-studio-207.lovable.app/dashboard/index.html";
 let nextTeacherMail=0;
+async function teacherMailLimit(response){
+  const failure=await response.json().catch(()=>null);
+  const code=failure?.code||failure?.error_code;
+  const seconds=String(failure?.msg||failure?.message||failure?.error_description||"").match(/after (\d+) seconds?/i);
+  const retry=response.headers.get("Retry-After");
+  const wait=retry ? (/^\d+$/.test(retry)?Number(retry):Math.ceil((Date.parse(retry)-Date.now())/1000)) : Number(seconds?.[1]);
+  if(Number.isFinite(wait)&&wait>0){
+    nextTeacherMail=Date.now()+wait*1000;
+    return "Supabase wstrzymał wysyłkę. Sprawdź najnowszą wiadomość i spam.";
+  }
+  if(code==="over_email_send_rate_limit"||/email rate limit/i.test(failure?.msg||failure?.message||""))
+    return "Supabase zablokował wysyłkę e-maili. Przy domyślnej poczcie projekt ma limit 2 wiadomości na godzinę. Sprawdź pocztę i spam. Jeśli nie masz aktualnego linku, spróbuj za godzinę.";
+  return "Supabase ograniczył liczbę prób (HTTP 429). Nie podał czasu odblokowania. Sprawdź pocztę i spam lub poproś administratora o sprawdzenie logów Auth.";
+}
 function bindTeacherMail(form,status){
   const buttons=form.querySelectorAll("[data-mail]");
+  const labels=Array.from(buttons,b=>b.textContent);
+  function countdown(){
+    if(!form.isConnected)return;
+    const remaining=Math.max(0,Math.ceil((nextTeacherMail-Date.now())/1000));
+    buttons.forEach((b,i)=>{
+      b.disabled=remaining>0;
+      b.textContent=labels[i]+(remaining?" ("+remaining+" s)":"");
+    });
+    if(remaining)setTimeout(countdown,1000);
+  }
+  countdown();
   buttons.forEach(button=>button.onclick=async()=>{
     const email=$("#teacher-email");
     if(!email.reportValidity())return;
@@ -2362,12 +2387,12 @@ function bindTeacherMail(form,status){
     setStatus(status,"Wysyłanie prośby…");
     try{
       const response=await teacherAuth(path,{method:"POST",body});
-      if(response.ok||response.status===429)nextTeacherMail=Date.now()+60000;
-      if(response.status===429)return setStatus(status,"Limit wysyłki. Odczekaj co najmniej minutę i sprawdź najnowszą wiadomość, także w spamie.",false);
+      if(response.ok)nextTeacherMail=Date.now()+60000;
+      if(response.status===429)return setStatus(status,await teacherMailLimit(response),false);
       if(!response.ok)return setStatus(status,"Nie udało się zlecić wysyłki. Skontaktuj się z administratorem (HTTP "+response.status+").",false);
       setStatus(status,"Jeśli masz aktywne konto, sprawdź pocztę i spam. Otwórz tylko najnowszy link "+(recovery?"do zmiany hasła.":"do logowania."),true);
     }catch{setStatus(status,"Nie udało się połączyć z usługą pocztową. Spróbuj ponownie.",false)}
-    finally{buttons.forEach(b=>b.disabled=false)}
+    finally{countdown()}
   });
 }
 // Consume only a top-level Supabase email callback. Never persist the URL or refresh token.
