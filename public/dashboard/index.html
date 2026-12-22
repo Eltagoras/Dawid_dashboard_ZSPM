@@ -2300,6 +2300,13 @@ function queueChange(v,change){
   return job;
 }
 
+function teacherLoginError(status,code){
+  if(status===429)return "Za dużo prób. Odczekaj co najmniej minutę.";
+  if(status>=500)return "Usługa logowania jest chwilowo niedostępna. Spróbuj później.";
+  if(code==="email_not_confirmed")return "Adres e-mail wymaga potwierdzenia. Skontaktuj się z administratorem. Logowanie nie wysyła nowego linku.";
+  if(code==="invalid_credentials"||code==="invalid_grant")return "Sprawdź adres e-mail i hasło do konta nauczyciela. Jeśli nie pamiętasz hasła, skontaktuj się z administratorem.";
+  return "Logowanie nie powiodło się (HTTP "+status+"). Poproś administratora o sprawdzenie logów logowania w Supabase.";
+}
 function teacherAuth(path, options){
   options=options||{};
   var headers={apikey:TEACHER_PUBLIC_KEY};
@@ -2341,7 +2348,7 @@ function openTeacherPage(account,session,calendar){
 }
 function teacherLoginView(calendar,message){
   hero(false);
-  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card" aria-labelledby="teacher-login-title"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="100" height="58"><h1 id="teacher-login-title">Logowanie nauczyciela</h1><p class="teacher-login-help" id="teacher-login-help">Hasło chroni dostęp do panelu wychowawcy, w którym możesz analizować raporty z dziennika i prowadzić checklisty. Konto zakłada administrator Dashboardu. Jeśli potrzebujesz dostępu lub nowego hasła, skontaktuj się z administratorem.</p><form id="teacher-login" class="form" aria-describedby="teacher-login-help">'+
+  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card" aria-labelledby="teacher-login-title"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="100" height="58"><h1 id="teacher-login-title">Logowanie nauczyciela</h1><p class="teacher-login-help" id="teacher-login-help">Hasło chroni dostęp do panelu wychowawcy, w którym możesz analizować raporty z dziennika i prowadzić checklisty. Wpisz hasło do konta nauczyciela. Przycisk „Zaloguj” nie wysyła wiadomości e-mail. Konto zakłada administrator dashboardu. Jeśli potrzebujesz dostępu lub nowego hasła, skontaktuj się z administratorem.</p><form id="teacher-login" class="form" aria-describedby="teacher-login-help">'+
     '<div class="field"><label for="teacher-email">Adres e-mail</label><input id="teacher-email" type="email" autocomplete="username" required></div>'+
     '<div class="field"><label for="teacher-password">Hasło</label><input id="teacher-password" type="password" autocomplete="current-password" required></div>'+
     '<div class="toolbar"><button class="btn" type="submit">Zaloguj</button><span id="teacher-status" class="status" role="status"></span></div></form></section>';
@@ -2360,7 +2367,10 @@ function teacherLoginView(calendar,message){
       var response=await teacherAuth("/token?grant_type=password",{method:"POST",body:credentials});
       credentials.password="";
       if(!response.ok){loginFailures=loginFailures.filter(t=>t>Date.now()-60000);loginFailures.push(Date.now());if(response.status===429||loginFailures.length>=5)loginPause=Date.now()+60000;}
-      if(!response.ok)throw new Error(response.status===429?"Za dużo prób. Spróbuj ponownie za chwilę.":"Sprawdź adres e-mail i hasło.");
+      if(!response.ok){
+        const failure=await response.json().catch(()=>null);
+        throw new Error(teacherLoginError(response.status,failure?.code||failure?.error_code||failure?.error));
+      }
       var result=await response.json();
       if(!teacherHasRole(result.user))throw new Error("To konto nie ma dostępu nauczyciela.");
       loginFailures=[];
