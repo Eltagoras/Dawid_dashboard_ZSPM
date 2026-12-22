@@ -588,6 +588,10 @@ html[data-theme="dark"]{
   font-size:1rem;font-weight:700;
 }
 [data-theme="dark"] .teacher-login-card .toolbar .btn{color:var(--login-button-ink)}
+.teacher-login-card .teacher-google{width:100%;min-height:50px;justify-content:center;background:#fff;color:#231d29;border:1px solid #bdb6c6;font-weight:650;font-size:1rem}
+.teacher-login-card .teacher-google:hover{background:#f3ecff;color:#351953}
+.teacher-or{display:flex;align-items:center;gap:14px;margin:22px 0;font-size:.92rem}
+.teacher-or:before,.teacher-or:after{content:"";flex:1;height:1px;background:var(--line)}
 .teacher-login-card .status:empty{display:none}
 .teacher-login-card .status.err{color:var(--bad)}
 /* Identity and shared controls for the teacher area */
@@ -2380,11 +2384,97 @@ function openTeacherPage(account,session,calendar){
     route(false);
     teacherAuth("/logout?scope=local",{method:"POST",token:session.token}).catch(function(){});
   };
+  if(!account.identities?.some(i=>i.provider==="google")){
+    const link=document.createElement("button"),status=document.createElement("span");
+    link.type="button";link.className="btn ghost";link.textContent="Połącz z Google";
+    status.className="status";status.setAttribute("role","status");
+    bar.append(link,status);
+    googleButton(link,status,calendar,session);
+  }
   var trail=$(".crumb",app());
   if(trail)trail.after(bar);else app().prepend(bar);
   if(activeVault(vault))bar.after(vaultControls());
 }
 const teacherReturnURL="https://archive-to-studio-207.lovable.app/dashboard/index.html";
+const googleKey="zspm-teacher-google-pkce";
+const googleOrigin=new URL(teacherReturnURL).origin;
+function googleButton(button,status,calendar,session){
+  button.onclick=async()=>{
+    if(location.origin!==googleOrigin){
+      setStatus(status,"Logowanie Google jest dostępne w opublikowanym dashboardzie.",false);
+      const a=document.createElement("a");
+      a.href=teacherReturnURL+"#wychowawca";a.target="_blank";a.rel="noopener noreferrer";a.textContent=" Otwórz dashboard";
+      status.append(a);return;
+    }
+    button.disabled=true;
+    setStatus(status,"Łączenie z Google…");
+    try{
+      const settings=await teacherAuth("/settings");
+      if(!settings.ok)throw Error();
+      if(!(await settings.json()).external?.google){
+        setStatus(status,"Logowanie Google nie zostało jeszcze włączone przez administratora w Supabase.",false);return;
+      }
+      const encode=bytes=>to64(bytes).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+      const verifier=encode(crypto.getRandomValues(new Uint8Array(48)));
+      const challenge=encode(new Uint8Array(await crypto.subtle.digest("SHA-256",utf8.encode(verifier))));
+      const params=new URLSearchParams({provider:"google",redirect_to:teacherReturnURL,code_challenge:challenge,code_challenge_method:"s256",prompt:"select_account"});
+      let url=TEACHER_AUTH_URL+"/authorize?"+params;
+      const owner=session?teacherAccount?.id:null;
+      if(session){
+        if(!owner||session!==memorySession)throw Error();
+        const response=await teacherAuth("/user/identities/authorize?"+params+"&skip_http_redirect=true",{token:session.token});
+        if(!response.ok){
+          setStatus(status,"Nie udało się połączyć kont. Sprawdź w Supabase opcję Allow manual linking i zaloguj się ponownie.",false);return;
+        }
+        url=(await response.json()).url;
+        if(new URL(url).origin!=="https://accounts.google.com"||session!==memorySession)throw Error();
+      }
+      if(!button.isConnected)return;
+      sessionStorage.setItem(googleKey,JSON.stringify({verifier,owner,calendar,expires:Date.now()+600000}));
+      window.top.location.href=url;
+    }catch{setStatus(status,"Nie udało się uruchomić Google. Otwórz dashboard w zwykłej karcie i sprawdź połączenie.",false)}
+    finally{button.disabled=false}
+  };
+}
+function takeGoogleCode(){
+  if(window.top!==window||location.origin!==googleOrigin)return null;
+  const query=new URLSearchParams(location.search);
+  const hash=new URLSearchParams(location.hash.slice(1));
+  const code=query.get("code");
+  const error=query.get("error_code")||query.get("error")||hash.get("error_code")||hash.get("error");
+  if(!code&&!error)return null;
+  let pending;
+  try{
+    pending=JSON.parse(sessionStorage.getItem(googleKey));
+    sessionStorage.removeItem(googleKey);
+  }catch{}
+  if(!code&&!pending)return null;
+  const calendar=!!pending?.calendar;
+  history.replaceState(null,"",location.pathname+(calendar?"#kalendarz":"#wychowawca"));
+  return {google:true,code,error,pending,calendar};
+}
+async function finishGoogle({code,error,pending,calendar}){
+  const failed=msg=>teacherLoginView(calendar,msg);
+  if(error)return failed(error==="identity_already_exists"?"To konto Google jest już połączone z innym użytkownikiem. Skontaktuj się z administratorem.":"Logowanie Google przerwano. Spróbuj ponownie.");
+  if(!pending?.verifier||pending.expires<Date.now())return failed("Próba logowania wygasła. Wybierz Google ponownie w tej samej karcie.");
+  hero(false);
+  app().innerHTML='<div class="empty" role="status">Sprawdzanie konta Google…</div>';
+  const marker=app().firstElementChild;
+  try{
+    const response=await teacherAuth("/token?grant_type=pkce",{method:"POST",body:{auth_code:code,code_verifier:pending.verifier}});
+    if(!marker.isConnected)return;
+    if(!response.ok)return failed("Kod Google wygasł lub został już użyty. Rozpocznij logowanie ponownie.");
+    const {user,access_token:token,expires_in:seconds}=await response.json();
+    if(!marker.isConnected)return;
+    if(!token||!Number.isFinite(seconds)||seconds<=0)throw Error();
+    if(!teacherHasRole(user)||(pending.owner&&pending.owner!==user.id)||!user.identities?.some(i=>i.provider==="google")){
+      teacherAuth("/logout?scope=local",{method:"POST",token}).catch(()=>{});
+      return failed("To konto Google nie jest powiązane z Twoim kontem nauczyciela. Zaloguj się dotychczasową metodą i wybierz „Połącz z Google”.");
+    }
+    openTeacherPage(user,{token,expires:Date.now()+seconds*1000},calendar);
+  }catch{if(marker.isConnected)failed("Nie udało się potwierdzić logowania przez Google. Spróbuj ponownie.")}
+}
+
 let nextTeacherMail=0;
 async function teacherMailLimit(response){
   const failure=await response.json().catch(()=>null);
@@ -2488,11 +2578,12 @@ async function teacherLinkView(link){
 }
 function teacherLoginView(calendar,message){
   hero(false);
-  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card" aria-labelledby="teacher-login-title"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="100" height="58"><h1 id="teacher-login-title">Logowanie nauczyciela</h1><p class="teacher-login-help" id="teacher-login-help">Hasło chroni dostęp do panelu wychowawcy, w którym możesz analizować raporty z dziennika i prowadzić checklisty. Wpisz hasło do konta nauczyciela. Możesz też podać sam adres e-mail i wybrać link do logowania lub zmiany hasła. Konto zakłada administrator.</p><form id="teacher-login" class="form" aria-describedby="teacher-login-help">'+
+  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card" aria-labelledby="teacher-login-title"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="100" height="58"><h1 id="teacher-login-title">Logowanie nauczyciela</h1><p class="teacher-login-help" id="teacher-login-help">Jeżeli masz konto nauczyciela na inny adres, najpierw zaloguj się e-mailem i wybierz „Połącz z Google”.</p><button type="button" class="btn teacher-google" id="teacher-google">Zaloguj się przez Google</button><div class="teacher-or">lub użyj adresu e-mail</div><form id="teacher-login" class="form" aria-describedby="teacher-login-help">'+
     '<div class="field"><label for="teacher-email">Adres e-mail</label><input id="teacher-email" type="email" autocomplete="username" required></div>'+
     '<div class="field"><label for="teacher-password">Hasło</label><input id="teacher-password" type="password" autocomplete="current-password" required></div>'+
     '<div class="toolbar"><button class="btn" type="submit">Zaloguj</button><button type="button" class="btn ghost" data-mail="magiclink">Wyślij link do logowania</button><button type="button" class="btn ghost" data-mail="recovery">Nie pamiętam hasła</button><span id="teacher-status" class="status" role="status"></span></div></form></section>';
   var form=$("#teacher-login"),status=$("#teacher-status"),button=form.querySelector("button");
+  googleButton($("#teacher-google"),status,calendar,null);
   bindTeacherMail(form,status);
   if(message)setStatus(status,message,false);
   form.onsubmit=async function(event){
@@ -2525,7 +2616,7 @@ function teacherLoginView(calendar,message){
 }
 async function teacherOnlineView(calendar){
   teacherAccount=null;
-  if(incomingTeacherLink){const link=incomingTeacherLink;incomingTeacherLink=null;return teacherLinkView(link)}
+  if(incomingTeacherLink){const link=incomingTeacherLink;incomingTeacherLink=null;return link.google?finishGoogle(link):teacherLinkView(link)}
   var session=readTeacherSession();
   if(!session||!session.token||!Number.isFinite(session.expires)||session.expires<=Date.now()){
     clearTeacherSession();
@@ -3794,7 +3885,7 @@ function exportAdmin(){
   confirmBtn($("#x-imp"),async function(){if(!parsed)return;var b=$("#x-imp");b.disabled=true;try{await Store.replaceAll(parsed,function(t){setStatus($("#x-st3"),t)});setStatus($("#x-st3"),"Przywrócono ✓",true)}catch(e){setStatus($("#x-st3"),errMsg(e),false)}updateNav()});
 }
 
-let incomingTeacherLink=takeTeacherLink();
+let incomingTeacherLink=takeGoogleCode()||takeTeacherLink();
 // Discard all other URL credentials before routing.
 const badAddress=/(?:^|[?#&])(haslo|hasło|password|pass|access_token|refresh_token|token|apikey)=/i;
 function scrubAddress(){
