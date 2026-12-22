@@ -1105,7 +1105,7 @@ function updateNav(){
 }
 function penStudio(el){
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-  el.innerHTML=`<svg viewBox="0 0 520 360" role="img" aria-label="Piórko rysujące i modelujące krzywe Béziera">
+  el.innerHTML=`<svg viewBox="0 0 520 360" role="img" aria-label="Piórko rysuje koło i trójkąt, a następnie zaokrągla jego trzy narożniki">
     <defs>
       <linearGradient id="penFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b091ff"/><stop offset=".48" stop-color="#803ae3"/><stop offset="1" stop-color="#ef49b6"/></linearGradient>
       <pattern id="penGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#d8aeff" opacity=".19"/></pattern>
@@ -1118,29 +1118,67 @@ function penStudio(el){
     <g id="penNib" stroke="#24132e" stroke-width="2" stroke-linejoin="round"><path fill="#fff" d="M0 0L5 -32L26 -44L44 -26L32 -5Z"/><path d="M0 0L19 -19"/><circle fill="#9f55ff" cx="19" cy="-19" r="4"/><path fill="#df85ff" d="M22 -43L29 -50L50 -29L43 -22Z"/></g>
   </svg>`;
   const shape=el.querySelector("#penShape"),nib=el.querySelector("#penNib"),nodes=el.querySelector("#penNodes");
-  // Each anchor has two mirror handles. Interpolate the anchors and tangents together.
-  const shapes=[
-    [[250,57,79,0],[394,182,0,78],[250,305,-79,0],[106,182,0,-78]],
-    [[238,94,92,-36],[396,147,10,52],[280,295,-76,45],[117,233,-58,-103]],
-    [[250,137,73,-89],[399,165,0,65],[250,300,0,0],[101,165,0,-65]],
-    [[263,63,42,0],[401,188,0,42],[263,302,-42,0],[125,188,0,-42]]
-  ];
+  const svg=shape.ownerSVGElement;
+  const layer=document.createElementNS(svg.namespaceURI,"g");
+  svg.insertBefore(layer,shape);
+  layer.append(shape,nodes,nib);
+  const corners=[[250,56],[386,291.56],[114,291.56]];
+  const circle=[[250,64,1,0],[370,184,0,1],[250,304,-1,0],[130,184,0,-1]];
+  const ease=t=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,t)));
+  const anchor=(x,y)=>'<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" fill="#421665"/>';
+  const dot=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>';
+  nodes.setAttribute("stroke","#f5e5ff");
+  nodes.setAttribute("stroke-width","1.7");
+  nodes.setAttribute("fill","#9219e9");
+  shape.setAttribute("stroke-linejoin","round");
+  function paint(time){
+    const round=time<5.2;
+    const t=round?time:time-5.2;
+    const steps=round?4:3;
+    const progress=Math.min(steps,Math.max(0,(t-.38)/.82));
+    const i=Math.floor(progress),fraction=ease((progress-i)*1.24);
+    const complete=i===steps;
+    let markers="",tip;
+    if(round){
+      shape.setAttribute("d","M250 64 A120 120 0 1 1 250 304 A120 120 0 1 1 250 64Z");
+      const angle=Math.PI*(i+fraction)/2;
+      tip=[250+120*Math.sin(angle),184-120*Math.cos(angle)];
+      circle.forEach(([x,y,dx,dy],j)=>{
+        if(j>i)return;
+        const length=66.274*ease((t-j*.82)/.36);
+        const a=dx*length,b=dy*length;
+        markers+='<path d="M'+[x-a,y-b]+'L'+[x+a,y+b]+'"/>'+dot(x-a,y-b,3.8)+dot(x+a,y+b,3.8)+anchor(x,y);
+      });
+    }else{
+      // Equilateral triangle: tangency distance = radius * cot(30°).
+      const drag=ease((t-3.68)/1.45),radius=52*drag;
+      const tangent=(v,w)=>v.map((a,j)=>a+(w[j]-a)*radius*Math.sqrt(3)/272);
+      const points=corners.map((v,j)=>[tangent(v,corners[(j+2)%3]),tangent(v,corners[(j+1)%3])]);
+      shape.setAttribute("d",radius>0?points.map(([a,b],j)=>(j?"L":"M")+a+"A"+radius+" "+radius+" 0 0 1 "+b).join("")+"Z":"M"+corners.join("L")+"Z");
+      corners.forEach(([x,y],j)=>{
+        if(j>i)return;
+        const [a,b]=points[j];
+        markers+=anchor(...a)+(radius>5?anchor(...b):"");
+        if(!complete)return;
+        const d=30+radius;
+        const cx=x+(250-x)*d/157.04,cy=y+(213.04-y)*d/157.04;
+        markers+='<g opacity="'+ease((t-2.84)/.3)+'">'+dot(cx,cy,8)+'<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="white" stroke="none"/></g>';
+      });
+      if(complete){
+        tip=[250,56+30*ease((t-2.96)/.57)+radius];
+        if(t>3.64&&t<5.65)markers+='<g stroke="none"><rect x="311" y="88" width="78" height="28" rx="6" fill="#251533"/><text x="350" y="107" text-anchor="middle" fill="#fff" font-size="14">R '+Math.round(radius)+' px</text></g>';
+      }else tip=corners[i].map((x,j)=>x+(corners[(i+1)%3][j]-x)*fraction);
+    }
+    shape.style.strokeDasharray=complete?"none":((i+fraction)/steps)+" 1";
+    shape.style.fillOpacity=.84*ease((t-.38-steps*.82)/.32);
+    nodes.innerHTML=markers;
+    nib.setAttribute("transform","translate("+tip+")");
+    layer.style.opacity=1-ease((t-(round?4.7:6.1))/.5);
+  }
   const start=performance.now();
   function draw(now){
     if(!el.isConnected)return;
-    const elapsed=Math.max(0,now-start);
-    const time=reduced.matches?1.95:elapsed/3400,step=Math.floor(time)%4,t=time%1;
-    const k=(1-Math.cos(Math.PI*Math.min(1,t*1.25)))/2;
-    const pts=shapes[step].map((p,i)=>p.map((v,j)=>v+(shapes[(step+1)%4][i][j]-v)*k));
-    let path="M"+pts[0].slice(0,2);
-    pts.forEach(([x,y,a,b],i)=>{const [u,v,c,d]=pts[(i+1)%4];path+=" C"+[x+a,y+b,u-c,v-d,u,v]});
-    shape.setAttribute("d",path+"Z");
-    const progress=reduced.matches?1:Math.min(1,elapsed/1800);
-    shape.style.strokeDasharray=progress+" 1";shape.style.fillOpacity=.84*progress;
-    nodes.innerHTML=pts.map(([x,y,a,b],i)=>`<g transform="translate(${x} ${y})" stroke="#f4dcff" stroke-width="1.5" fill="#ae56fa"><path d="M${-a} ${-b} L${a} ${b}"/><circle cx="${a}" cy="${b}" r="4"/><circle cx="${-a}" cy="${-b}" r="4"/><rect x="-5" y="-5" width="10" height="10" fill="#421665"/></g>`).join("");
-    const [x,y,a,b]=pts[0],pos=shape.getPointAtLength(shape.getTotalLength()*progress);
-    const reach=Math.max(0,Math.min(1,(elapsed-1800)/650));
-    nib.setAttribute("transform","translate("+(reduced.matches?x+a:pos.x+a*reach)+" "+(reduced.matches?y+b:pos.y+b*reach)+")");
+    paint(reduced.matches?10.95:((now-start)/1000)%11.8);
     if(!reduced.matches)requestAnimationFrame(draw);
   }
   draw(start);
