@@ -1105,7 +1105,7 @@ function updateNav(){
 }
 function penStudio(el){
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-  el.innerHTML=`<svg viewBox="0 0 520 360" role="img" aria-label="Piórko rysuje koło i trójkąt, a następnie zaokrągla jego trzy narożniki">
+  el.innerHTML=`<svg viewBox="0 0 520 360" role="img" aria-label="Piórko rysuje obok siebie koło, trójkąt i kwadrat. Kursor zaokrągla narożniki kwadratu.">
     <defs>
       <linearGradient id="penFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b091ff"/><stop offset=".48" stop-color="#803ae3"/><stop offset="1" stop-color="#ef49b6"/></linearGradient>
       <pattern id="penGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#d8aeff" opacity=".19"/></pattern>
@@ -1113,72 +1113,71 @@ function penStudio(el){
     </defs>
     <rect width="520" height="360" fill="url(#penGlow)"/><rect width="520" height="360" fill="url(#penGrid)" rx="16"/>
     <g fill="none" stroke="#ce9dff" opacity=".5"><path d="M26 48V26H48M472 334H494V312M26 312V334H48M472 26H494V48"/></g>
-    <path id="penShape" fill="url(#penFill)" stroke="#eacfff" stroke-width="2.5" pathLength="1"/>
-    <g id="penNodes"></g>
+    <g id="penArt">
+    <g fill="url(#penFill)" stroke="#eedfff" stroke-width="2.5" stroke-linejoin="round">
+      <path id="penCircle" d="M92 113A67 67 0 1 1 92 247A67 67 0 1 1 92 113Z"/>
+      <path id="penTriangle" d="M259 113L335 247H183Z"/>
+      <rect id="penSquare" x="361" y="113" width="134" height="134"/>
+    </g>
+    <g id="penNodes" stroke="#fff" stroke-width="1.5" fill="#6c2abd"></g>
+    <path id="cornerArrow" stroke="#251435" stroke-width="2" stroke-linejoin="round" fill="white" d="M0 0L3 31L10 23L17 36L24 32L17 20L28 19Z"/>
     <g id="penNib" stroke="#24132e" stroke-width="2" stroke-linejoin="round"><path fill="#fff" d="M0 0L5 -32L26 -44L44 -26L32 -5Z"/><path d="M0 0L19 -19"/><circle fill="#9f55ff" cx="19" cy="-19" r="4"/><path fill="#df85ff" d="M22 -43L29 -50L50 -29L43 -22Z"/></g>
+    </g>
   </svg>`;
-  const shape=el.querySelector("#penShape"),nib=el.querySelector("#penNib"),nodes=el.querySelector("#penNodes");
-  const svg=shape.ownerSVGElement;
-  const layer=document.createElementNS(svg.namespaceURI,"g");
-  svg.insertBefore(layer,shape);
-  layer.append(shape,nodes,nib);
-  const corners=[[250,56],[386,291.56],[114,291.56]];
-  const circle=[[250,64,1,0],[370,184,0,1],[250,304,-1,0],[130,184,0,-1]];
-  const ease=t=>.5-.5*Math.cos(Math.PI*Math.min(1,Math.max(0,t)));
-  const anchor=(x,y)=>'<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" fill="#421665"/>';
-  const dot=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>';
-  nodes.setAttribute("stroke","#f5e5ff");
-  nodes.setAttribute("stroke-width","1.7");
-  nodes.setAttribute("fill","#9219e9");
-  shape.setAttribute("stroke-linejoin","round");
-  function paint(time){
-    const round=time<5.2;
-    const t=round?time:time-5.2;
-    const steps=round?4:3;
-    const progress=Math.min(steps,Math.max(0,(t-.38)/.82));
-    const i=Math.floor(progress),fraction=ease((progress-i)*1.24);
-    const complete=i===steps;
-    let markers="",tip;
-    if(round){
-      shape.setAttribute("d","M250 64 A120 120 0 1 1 250 304 A120 120 0 1 1 250 64Z");
-      const angle=Math.PI*(i+fraction)/2;
-      tip=[250+120*Math.sin(angle),184-120*Math.cos(angle)];
-      circle.forEach(([x,y,dx,dy],j)=>{
-        if(j>i)return;
-        const length=66.274*ease((t-j*.82)/.36);
-        const a=dx*length,b=dy*length;
-        markers+='<path d="M'+[x-a,y-b]+'L'+[x+a,y+b]+'"/>'+dot(x-a,y-b,3.8)+dot(x+a,y+b,3.8)+anchor(x,y);
+  const paths=Array.from(el.querySelectorAll("#penCircle,#penTriangle,#penSquare"));
+  const nib=el.querySelector("#penNib"),arrow=el.querySelector("#cornerArrow"),nodes=el.querySelector("#penNodes");
+  const anchors=[[[92,113],[159,180],[92,247],[25,180]],[[259,113],[335,247],[183,247]],[[361,113],[495,113],[495,247],[361,247]]];
+  const lengths=paths.map(path=>path.getTotalLength());
+  const ease=x=>(1-Math.cos(Math.PI*Math.min(1,Math.max(0,x))))/2;
+  const anchor=(x,y)=>'<rect x="'+(x-4)+'" y="'+(y-4)+'" width="8" height="8"/>';
+  function paint(t){
+    const r=44*ease((t-8.55)/1.65),widgets=ease((t-7.75)/.36);
+    let marks="",x=92,y=113;
+    paths.forEach((path,j)=>{
+      const dt=t-[.22,3.04,5.48][j],count=anchors[j].length;
+      const segment=Math.max(0,dt/.54),i=Math.min(count,Math.floor(segment));
+      const progress=i===count?1:(i+ease((segment-i)*1.15))/count;
+      const end=dt-count*.54;
+      if(j===2)path.setAttribute("rx",r);
+      path.style.strokeDasharray=dt<0?"4 6":i===count?"none":(progress*lengths[j])+" "+(lengths[j]+1);
+      path.style.strokeOpacity=dt<0 ? .24 : 1;
+      path.style.fillOpacity=.88*ease(end/.25);
+      if(dt<0)return;
+      if(i<count){
+        const point=path.getPointAtLength(progress*lengths[j]);
+        x=point.x;y=point.y;
+      }else{
+        const [a,b]=anchors[j][0],[c,d]=j<2?anchors[j+1][0]:[380,132];
+        x=a+(c-a)*ease((end-.22)/.42);y=b+(d-b)*ease((end-.22)/.42);
+      }
+      anchors[j].forEach(([a,b],k)=>{
+        if(k>i)return;
+        if(!j){
+          const h=37*ease((dt-k*.54)/.2),u=k%2?0:h,v=k%2?h:0;
+          marks+='<g opacity="'+(1-ease((end-.06)/.42))+'"><path d="M'+[a-u,b-v]+'L'+[a+u,b+v]+'"/><circle cx="'+(a-u)+'" cy="'+(b-v)+'" r="3"/><circle cx="'+(a+u)+'" cy="'+(b+v)+'" r="3"/></g>';
+        }
+        if(j<2){marks+='<g opacity="'+(1-ease((end-.18)/.42))+'">'+anchor(a,b)+'</g>';return}
+        const sx=a===361?1:-1,sy=b===113?1:-1;
+        marks+=anchor(a+sx*r,b)+(r>1?anchor(a,b+sy*r):"");
+        const inset=19+r*.5;
+        marks+='<g opacity="'+widgets+'" transform="translate('+(a+sx*inset)+' '+(b+sy*inset)+')"><circle r="8" fill="#542397"/><circle r="3" fill="white" stroke="none"/></g>';
       });
-    }else{
-      // Equilateral triangle: tangency distance = radius * cot(30°).
-      const drag=ease((t-3.68)/1.45),radius=52*drag;
-      const tangent=(v,w)=>v.map((a,j)=>a+(w[j]-a)*radius*Math.sqrt(3)/272);
-      const points=corners.map((v,j)=>[tangent(v,corners[(j+2)%3]),tangent(v,corners[(j+1)%3])]);
-      shape.setAttribute("d",radius>0?points.map(([a,b],j)=>(j?"L":"M")+a+"A"+radius+" "+radius+" 0 0 1 "+b).join("")+"Z":"M"+corners.join("L")+"Z");
-      corners.forEach(([x,y],j)=>{
-        if(j>i)return;
-        const [a,b]=points[j];
-        markers+=anchor(...a)+(radius>5?anchor(...b):"");
-        if(!complete)return;
-        const d=30+radius;
-        const cx=x+(250-x)*d/157.04,cy=y+(213.04-y)*d/157.04;
-        markers+='<g opacity="'+ease((t-2.84)/.3)+'">'+dot(cx,cy,8)+'<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="white" stroke="none"/></g>';
-      });
-      if(complete){
-        tip=[250,56+30*ease((t-2.96)/.57)+radius];
-        if(t>3.64&&t<5.65)markers+='<g stroke="none"><rect x="311" y="88" width="78" height="28" rx="6" fill="#251533"/><text x="350" y="107" text-anchor="middle" fill="#fff" font-size="14">R '+Math.round(radius)+' px</text></g>';
-      }else tip=corners[i].map((x,j)=>x+(corners[(i+1)%3][j]-x)*fraction);
+    });
+    if(t>=8.33){
+      x=380+r*.5;y=132+r*.5;
+      marks+='<g stroke="none" opacity="'+(1-ease((t-10.65)/.4))+'"><rect x="389" y="66" width="78" height="28" rx="6" fill="#291b3b"/><text x="428" y="85" fill="white" text-anchor="middle" font-size="14">R '+Math.round(r)+' px</text></g>';
     }
-    shape.style.strokeDasharray=complete?"none":((i+fraction)/steps)+" 1";
-    shape.style.fillOpacity=.84*ease((t-.38-steps*.82)/.32);
-    nodes.innerHTML=markers;
-    nib.setAttribute("transform","translate("+tip+")");
-    layer.style.opacity=1-ease((t-(round?4.7:6.1))/.5);
+    nodes.innerHTML=marks;
+    nib.style.display=t>=7.8?"none":"";
+    arrow.style.display=t>=7.8?"":"none";
+    nib.setAttribute("transform","translate("+x+" "+y+") scale(.72)");
+    arrow.setAttribute("transform","translate("+x+" "+y+")");
+    el.querySelector("#penArt").style.opacity=1-ease((t-11.65)/.55);
   }
   const start=performance.now();
   function draw(now){
     if(!el.isConnected)return;
-    paint(reduced.matches?10.95:((now-start)/1000)%11.8);
+    paint(reduced.matches?10.3:((now-start)/1000)%12.2);
     if(!reduced.matches)requestAnimationFrame(draw);
   }
   draw(start);
@@ -2368,17 +2367,31 @@ function teacherOnlineView(calendar){
   const setup=!googleEndpoint(url);
   const title=setup?"Połącz arkusz kont":"Logowanie nauczyciela";
   app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice" width="100" height="58"><h1>'+title+'</h1>'+
-    (setup?'<p>Jednorazowa konfiguracja tej przeglądarki. Użyj wyłącznie adresu własnego wdrożenia Apps Script. Pod ten adres będą wysyłane dane logowania.</p><form id="teacher-setup" class="form"><div class="field"><label for="teacher-url">Adres aplikacji internetowej</label><input id="teacher-url" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div><button class="btn">Zapisz adres</button>':
-    '<p>Wpisz login i hasło nadane przez administratora arkusza. Dane klasy odblokujesz swoją dotychczasową frazą.</p><form id="teacher-login" class="form" method="post"><div class="field"><label for="teacher-email">Login</label><input id="teacher-email" type="text" required autocomplete="username" maxlength="100" autocapitalize="none" spellcheck="false"></div>'+
+    (setup?'<p>Jednorazowa konfiguracja tej przeglądarki. Użyj wyłącznie adresu własnego wdrożenia Apps Script. Pod ten adres będą wysyłane dane logowania.</p><form id="teacher-setup" class="form"><div class="field"><label for="teacher-url">Adres aplikacji internetowej</label><input id="teacher-url" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div><button class="btn">Sprawdź połączenie i zapisz</button>':
+    '<p>Wpisz login z kolumny A arkusza Konta i wygenerowane w arkuszu hasło. Dane klasy odblokujesz swoją dotychczasową frazą.</p><form id="teacher-login" class="form" method="post"><div class="field"><label for="teacher-email">Login</label><input id="teacher-email" type="text" required autocomplete="username" maxlength="100" autocapitalize="none" spellcheck="false"></div>'+
     '<div class="field"><label for="teacher-password">Hasło</label><input id="teacher-password" type="password" maxlength="128" required autocomplete="current-password"></div><div class="toolbar"><button class="btn" type="submit">Zaloguj</button></div>')+
     '<span id="teacher-status" class="status" role="status"></span></form>'+
     (!setup&&!teacherScriptURL?'<details><summary>Adres usługi logowania</summary><p style="overflow-wrap:anywhere">'+esc(url)+'</p><button class="btn ghost" id="forget-script">Odłącz arkusz na tym urządzeniu</button></details>':'')+'</section>';
   const status=$("#teacher-status");
   if(setup){
-    $("#teacher-setup").onsubmit=e=>{
+    $("#teacher-setup").onsubmit=async e=>{
       e.preventDefault();
       const value=$("#teacher-url").value.trim();
       if(!googleEndpoint(value))return setStatus(status,"Wklej adres aplikacji z script.google.com zakończony /exec.",false);
+      const button=e.currentTarget.querySelector("button");
+      if(button.disabled)return;
+      button.disabled=true;
+      setStatus(status,"Sprawdzanie wdrożenia bez wysyłania hasła…");
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+      try{
+        // The account script rejects this empty request before reading the sheet.
+        const response=await fetch(value,{method:"POST",body:"{}",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:controller.signal});
+        const result=await response.json();
+        if(!response.ok||result?.ok!==false||result?.code!=="denied")throw Error();
+        if(!button.isConnected||value!==$("#teacher-url").value.trim())return;
+      }catch{
+        return setStatus(status,"Nie rozpoznano skryptu kont. Sprawdź, czy wdrożono aplikację internetową jako „Ja” z dostępem „Każdy”, i skopiuj jej adres /exec.",false);
+      }finally{clearTimeout(timer);button.disabled=false}
       try{localStorage.setItem(scriptSetting,value)}catch{return setStatus(status,"Włącz pamięć witryny.",false)}
       teacherOnlineView(calendar);
     };
@@ -2391,7 +2404,7 @@ function teacherOnlineView(calendar){
     e.preventDefault();
     if(button.disabled)return;
     const field=$("#teacher-password");
-    const body=JSON.stringify({akcja:"logowanie",login:$("#teacher-email").value.trim(),haslo:field.value});
+    const body=JSON.stringify({akcja:"logowanie",login:$("#teacher-email").value.trim(),haslo:field.value.trim()});
     field.value="";button.disabled=true;
     setStatus(status,"Sprawdzanie konta…");
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
