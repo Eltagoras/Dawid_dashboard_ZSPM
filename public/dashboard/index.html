@@ -588,10 +588,6 @@ html[data-theme="dark"]{
   font-size:1rem;font-weight:700;
 }
 [data-theme="dark"] .teacher-login-card .toolbar .btn{color:var(--login-button-ink)}
-.teacher-login-card .teacher-google{width:100%;min-height:50px;justify-content:center;background:#fff;color:#231d29;border:1px solid #bdb6c6;font-weight:650;font-size:1rem}
-.teacher-login-card .teacher-google:hover{background:#f3ecff;color:#351953}
-.teacher-or{display:flex;align-items:center;gap:14px;margin:22px 0;font-size:.92rem}
-.teacher-or:before,.teacher-or:after{content:"";flex:1;height:1px;background:var(--line)}
 .teacher-login-card .status:empty{display:none}
 .teacher-login-card .status.err{color:var(--bad)}
 /* Identity and shared controls for the teacher area */
@@ -2097,15 +2093,7 @@ function wyMerge(a,b){var o=JSON.parse(JSON.stringify(a||{}));["oceny","frekwenc
 var WY_LOCAL_KEY="zspm-grafika-wychowawca";
 var teacherAccount=null, teacherSessionTimer;
 var TEACHER_SESSION_KEY="zspm-teacher-session";
-var TEACHER_AUTH_URL="https://aevnsieenpyqxxppeksd.supabase.co/auth/v1";
-var TEACHER_PUBLIC_KEY="sb_publishable_zQa2kuMHP5ucGEYKgrA4LA_wOGt1t7G";
-
-function teacherHasRole(account){
-  return !!(account&&account.id&&account.app_metadata&&account.app_metadata.role==="teacher");
-}
-// Private teacher data. Only authenticated ciphertext is persisted.
-// The Supabase account ID binds a file to its owner without writing the ID into it.
-let vault=null, memorySession=null, idleTimer, loginFailures=[], loginPause=0;
+let vault=null, memorySession=null, idleTimer;
 const VAULT_FORMAT="zspm-aesgcm-1", IDLE_MS=15*60*1000;
 const utf8=new TextEncoder();
 function to64(bytes){
@@ -2144,9 +2132,7 @@ function resetIdle(){
   if(memorySession)idleTimer=setTimeout(lockTeacher,IDLE_MS);
 }
 function lockTeacher(){
-  const session=memorySession;
   clearTeacherSession();
-  if(session)teacherAuth("/logout?scope=local",{method:"POST",token:session.token}).catch(()=>{});
   if(["wychowawca","kalendarz"].includes(curHash()))route(false);
 }
 ["pointerdown","keydown","input","wheel"].forEach(name=>document.addEventListener(name,e=>{
@@ -2177,7 +2163,7 @@ function vaultGate(calendar){
   const create=!original;
   hero(false);
   app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card"><h1>Dane wychowawcy</h1>'+
-    '<p>Oceny, checklisty i kalendarz pozostają na urządzeniu. Użyj osobnej frazy do szyfrowania. Nie wysyłamy jej do Supabase. Bez niej nie odzyskasz kopii.</p>'+
+    '<p>Oceny, checklisty i kalendarz pozostają na urządzeniu. Użyj osobnej frazy do szyfrowania. Fraza pozostaje na urządzeniu. Bez niej nie odzyskasz kopii.</p>'+
     (legacy?'<p role="alert">Znaleziono starszy zapis bez szyfrowania. Ustaw frazę, aby zaszyfrować go na tym koncie. Do tego czasu stary zapis pozostaje w przeglądarce.</p>':'')+
     '<form id="unlock" class="form"><div class="field"><label for="key1">'+(create||legacy?'Ustaw frazę · minimum 16 znaków':'Fraza do danych lokalnych')+'</label><input id="key1" type="password" minlength="16" maxlength="512" required autocomplete="off"></div>'+
     (create||legacy?'<div class="field"><label for="key2">Powtórz frazę</label><input id="key2" type="password" required autocomplete="off"></div>':'')+
@@ -2342,23 +2328,6 @@ function queueChange(v,change){
   return job;
 }
 
-function teacherLoginError(status,code){
-  if(status===429)return "Za dużo prób. Odczekaj co najmniej minutę.";
-  if(status>=500)return "Usługa logowania jest chwilowo niedostępna. Spróbuj później.";
-  if(code==="email_not_confirmed")return "Adres e-mail wymaga potwierdzenia. Skontaktuj się z administratorem. Logowanie nie wysyła nowego linku.";
-  if(code==="invalid_credentials"||code==="invalid_grant")return "Sprawdź adres e-mail i hasło do konta nauczyciela. Możesz też wybrać „Nie pamiętam hasła”.";
-  return "Logowanie nie powiodło się (HTTP "+status+"). Poproś administratora o sprawdzenie logów logowania w Supabase.";
-}
-function teacherAuth(path, options){
-  options=options||{};
-  var headers={apikey:TEACHER_PUBLIC_KEY};
-  if(options.token)headers.Authorization="Bearer "+options.token;
-  if(options.body)headers["Content-Type"]="application/json";
-  return fetch(TEACHER_AUTH_URL+path,{
-    method:options.method||"GET",headers:headers,cache:"no-store",redirect:"error",credentials:"omit",referrerPolicy:"no-referrer",
-    body:options.body?JSON.stringify(options.body):undefined
-  });
-}
 function clearTeacherSession(){
   clearTimeout(teacherSessionTimer);vault=null;clearTimeout(WY.lzt);WY.S=null;WY.msg="";KAL.edit=null;$("#wy-prf")?.remove();
   saveTeacherSession(null);
@@ -2378,266 +2347,69 @@ function openTeacherPage(account,session,calendar){
   else if(calendar)kalendarzView();else wychowawcaView();
   var bar=document.createElement("div");
   bar.className="toolbar teacher-session noprint";
-  bar.innerHTML='<span class="note">'+esc(account.email||"Konto nauczyciela")+'</span><button type="button" class="btn ghost">Wyloguj</button>';
+  bar.innerHTML='<span class="note">'+esc(account.nazwa||"Konto nauczyciela")+'</span><button type="button" class="btn ghost">Wyloguj</button>';
   bar.querySelector("button").onclick=function(){
     clearTeacherSession();
     route(false);
-    teacherAuth("/logout?scope=local",{method:"POST",token:session.token}).catch(function(){});
   };
-  if(!account.identities?.some(i=>i.provider==="google")){
-    const link=document.createElement("button"),status=document.createElement("span");
-    link.type="button";link.className="btn ghost";link.textContent="Połącz z Google";
-    status.className="status";status.setAttribute("role","status");
-    bar.append(link,status);
-    googleButton(link,status,calendar,session);
-  }
   var trail=$(".crumb",app());
   if(trail)trail.after(bar);else app().prepend(bar);
   if(activeVault(vault))bar.after(vaultControls());
 }
-const teacherReturnURL="https://archive-to-studio-207.lovable.app/dashboard/index.html";
-const googleKey="zspm-teacher-google-pkce";
-const googleOrigin=new URL(teacherReturnURL).origin;
-function googleButton(button,status,calendar,session){
-  button.onclick=async()=>{
-    if(location.origin!==googleOrigin){
-      setStatus(status,"Logowanie Google jest dostępne w opublikowanym dashboardzie.",false);
-      const a=document.createElement("a");
-      a.href=teacherReturnURL+"#wychowawca";a.target="_blank";a.rel="noopener noreferrer";a.textContent=" Otwórz dashboard";
-      status.append(a);return;
-    }
-    button.disabled=true;
-    setStatus(status,"Łączenie z Google…");
-    try{
-      const settings=await teacherAuth("/settings");
-      if(!settings.ok)throw Error();
-      if(!(await settings.json()).external?.google){
-        setStatus(status,"Logowanie Google nie zostało jeszcze włączone przez administratora w Supabase.",false);return;
-      }
-      const encode=bytes=>to64(bytes).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-      const verifier=encode(crypto.getRandomValues(new Uint8Array(48)));
-      const challenge=encode(new Uint8Array(await crypto.subtle.digest("SHA-256",utf8.encode(verifier))));
-      const params=new URLSearchParams({provider:"google",redirect_to:teacherReturnURL,code_challenge:challenge,code_challenge_method:"s256",prompt:"select_account"});
-      let url=TEACHER_AUTH_URL+"/authorize?"+params;
-      const owner=session?teacherAccount?.id:null;
-      if(session){
-        if(!owner||session!==memorySession)throw Error();
-        const response=await teacherAuth("/user/identities/authorize?"+params+"&skip_http_redirect=true",{token:session.token});
-        if(!response.ok){
-          setStatus(status,"Nie udało się połączyć kont. Sprawdź w Supabase opcję Allow manual linking i zaloguj się ponownie.",false);return;
-        }
-        url=(await response.json()).url;
-        if(new URL(url).origin!=="https://accounts.google.com"||session!==memorySession)throw Error();
-      }
-      if(!button.isConnected)return;
-      sessionStorage.setItem(googleKey,JSON.stringify({verifier,owner,calendar,expires:Date.now()+600000}));
-      window.top.location.href=url;
-    }catch{setStatus(status,"Nie udało się uruchomić Google. Otwórz dashboard w zwykłej karcie i sprawdź połączenie.",false)}
-    finally{button.disabled=false}
-  };
-}
-function takeGoogleCode(){
-  if(window.top!==window||location.origin!==googleOrigin)return null;
-  const query=new URLSearchParams(location.search);
-  const hash=new URLSearchParams(location.hash.slice(1));
-  const code=query.get("code");
-  const error=query.get("error_code")||query.get("error")||hash.get("error_code")||hash.get("error");
-  if(!code&&!error)return null;
-  let pending;
-  try{
-    pending=JSON.parse(sessionStorage.getItem(googleKey));
-    sessionStorage.removeItem(googleKey);
-  }catch{}
-  if(!code&&!pending)return null;
-  const calendar=!!pending?.calendar;
-  history.replaceState(null,"",location.pathname+(calendar?"#kalendarz":"#wychowawca"));
-  return {google:true,code,error,pending,calendar};
-}
-async function finishGoogle({code,error,pending,calendar}){
-  const failed=msg=>teacherLoginView(calendar,msg);
-  if(error)return failed(error==="identity_already_exists"?"To konto Google jest już połączone z innym użytkownikiem. Skontaktuj się z administratorem.":"Logowanie Google przerwano. Spróbuj ponownie.");
-  if(!pending?.verifier||pending.expires<Date.now())return failed("Próba logowania wygasła. Wybierz Google ponownie w tej samej karcie.");
+// The login URL must never come from an imported backup, URL parameter or course material.
+const teacherScriptURL="";
+const scriptSetting="zspm:teacher-script:v1";
+function teacherOnlineView(calendar){
+  if(teacherAccount&&memorySession?.expires>Date.now())return openTeacherPage(teacherAccount,memorySession,calendar);
+  clearTeacherSession();
   hero(false);
-  app().innerHTML='<div class="empty" role="status">Sprawdzanie konta Google…</div>';
-  const marker=app().firstElementChild;
-  try{
-    const response=await teacherAuth("/token?grant_type=pkce",{method:"POST",body:{auth_code:code,code_verifier:pending.verifier}});
-    if(!marker.isConnected)return;
-    if(!response.ok)return failed("Kod Google wygasł lub został już użyty. Rozpocznij logowanie ponownie.");
-    const {user,access_token:token,expires_in:seconds}=await response.json();
-    if(!marker.isConnected)return;
-    if(!token||!Number.isFinite(seconds)||seconds<=0)throw Error();
-    if(!teacherHasRole(user)||(pending.owner&&pending.owner!==user.id)||!user.identities?.some(i=>i.provider==="google")){
-      teacherAuth("/logout?scope=local",{method:"POST",token}).catch(()=>{});
-      return failed("To konto Google nie jest powiązane z Twoim kontem nauczyciela. Zaloguj się dotychczasową metodą i wybierz „Połącz z Google”.");
-    }
-    openTeacherPage(user,{token,expires:Date.now()+seconds*1000},calendar);
-  }catch{if(marker.isConnected)failed("Nie udało się potwierdzić logowania przez Google. Spróbuj ponownie.")}
-}
-
-let nextTeacherMail=0;
-async function teacherMailLimit(response){
-  const failure=await response.json().catch(()=>null);
-  const code=failure?.code||failure?.error_code;
-  const seconds=String(failure?.msg||failure?.message||failure?.error_description||"").match(/after (\d+) seconds?/i);
-  const retry=response.headers.get("Retry-After");
-  const wait=retry ? (/^\d+$/.test(retry)?Number(retry):Math.ceil((Date.parse(retry)-Date.now())/1000)) : Number(seconds?.[1]);
-  if(Number.isFinite(wait)&&wait>0){
-    nextTeacherMail=Date.now()+wait*1000;
-    return "Supabase wstrzymał wysyłkę. Sprawdź najnowszą wiadomość i spam.";
-  }
-  if(code==="over_email_send_rate_limit"||/email rate limit/i.test(failure?.msg||failure?.message||""))
-    return "Supabase zablokował wysyłkę e-maili. Przy domyślnej poczcie projekt ma limit 2 wiadomości na godzinę. Sprawdź pocztę i spam. Jeśli nie masz aktualnego linku, spróbuj za godzinę.";
-  return "Supabase ograniczył liczbę prób (HTTP 429). Nie podał czasu odblokowania. Sprawdź pocztę i spam lub poproś administratora o sprawdzenie logów Auth.";
-}
-function bindTeacherMail(form,status){
-  const buttons=form.querySelectorAll("[data-mail]");
-  const labels=Array.from(buttons,b=>b.textContent);
-  function countdown(){
-    if(!form.isConnected)return;
-    const remaining=Math.max(0,Math.ceil((nextTeacherMail-Date.now())/1000));
-    buttons.forEach((b,i)=>{
-      b.disabled=remaining>0;
-      b.textContent=labels[i]+(remaining?" ("+remaining+" s)":"");
-    });
-    if(remaining)setTimeout(countdown,1000);
-  }
-  countdown();
-  buttons.forEach(button=>button.onclick=async()=>{
-    const email=$("#teacher-email");
-    if(!email.reportValidity())return;
-    if(nextTeacherMail>Date.now())return setStatus(status,"Odczekaj "+Math.ceil((nextTeacherMail-Date.now())/1000)+" s przed ponowną wysyłką.",false);
-    const recovery=button.dataset.mail==="recovery";
-    const path=(recovery?"/recover":"/otp")+"?redirect_to="+encodeURIComponent(teacherReturnURL);
-    const body={email:email.value.trim()};
-    if(!recovery)body.create_user=false;
-    buttons.forEach(b=>b.disabled=true);
-    setStatus(status,"Wysyłanie prośby…");
-    try{
-      const response=await teacherAuth(path,{method:"POST",body});
-      if(response.ok)nextTeacherMail=Date.now()+60000;
-      if(response.status===429)return setStatus(status,await teacherMailLimit(response),false);
-      if(!response.ok)return setStatus(status,"Nie udało się zlecić wysyłki. Skontaktuj się z administratorem (HTTP "+response.status+").",false);
-      setStatus(status,"Jeśli masz aktywne konto, sprawdź pocztę i spam. Otwórz tylko najnowszy link "+(recovery?"do zmiany hasła.":"do logowania."),true);
-    }catch{setStatus(status,"Nie udało się połączyć z usługą pocztową. Spróbuj ponownie.",false)}
-    finally{countdown()}
-  });
-}
-// Consume only a top-level Supabase email callback. Never persist the URL or refresh token.
-function takeTeacherLink(){
-  if(window.top!==window||location.protocol!=="https:")return null;
-  const params=new URLSearchParams(location.hash.slice(1));
-  const type=params.get("type");
-  if(!params.has("error")&&!params.has("error_code")&&!(params.has("access_token")&&["recovery","magiclink","email"].includes(type)))return null;
-  history.replaceState(null,"",location.pathname+"#wychowawca");
-  if(params.has("error")||params.has("error_code"))return {error:true};
-  return {type,token:params.get("access_token"),seconds:Number(params.get("expires_in"))};
-}
-async function teacherLinkView(link){
-  const expired="Link jest nieważny, wygasł lub został już użyty. Poproś o nowy link poniżej i otwórz tylko najnowszą wiadomość.";
-  if(!link.token||!(link.seconds>0))return teacherLoginView(false,expired);
-  const expires=Date.now()+Math.min(link.seconds,86400)*1000;
-  hero(false);
-  app().innerHTML='<section class="panel teacher-login-card"><h1>Sprawdzanie linku…</h1></section>';
-  const card=app().firstElementChild;
-  try{
-    const response=await teacherAuth("/user",{token:link.token});
-    const user=response.ok?await response.json():null;
-    if(!card.isConnected)return;
-    if(!user)return teacherLoginView(false,expired);
-    if(!teacherHasRole(user))return teacherLoginView(false,"To konto nie ma dostępu nauczyciela.");
-    const reset=link.type==="recovery";
-    card.innerHTML='<h1>'+(reset?'Ustaw nowe hasło':'Potwierdź logowanie')+'</h1><p>'+esc(user.email)+'</p><form class="form" id="mail-action">'+
-      (reset?'<p>Zmiana dotyczy konta nauczyciela. Hasło do zaszyfrowanych danych klasy pozostaje bez zmian.</p><label class="field">Nowe hasło (minimum 12 znaków)<input type="password" name="first" autocomplete="new-password" minlength="12" required></label><label class="field">Powtórz hasło<input type="password" name="repeat" autocomplete="new-password" minlength="12" required></label>':'')+
-      '<div class="toolbar"><button class="btn" type="submit">'+(reset?'Zapisz nowe hasło':'Zaloguj się na to konto')+'</button><button type="button" class="btn ghost">Wróć do logowania</button><span class="status" role="status"></span></div></form>';
-    const form=$("#mail-action"),status=form.querySelector(".status"),submit=form.querySelector("button");
-    form.querySelector('[type="button"]').onclick=()=>teacherLoginView(false);
-    form.onsubmit=async event=>{
-      event.preventDefault();
-      if(expires<=Date.now())return teacherLoginView(false,expired);
-      if(!reset)return openTeacherPage(user,{token:link.token,expires},false);
-      const password=form.elements.first.value;
-      if(password!==form.elements.repeat.value)return setStatus(status,"Wpisane hasła różnią się.",false);
-      submit.disabled=true;
-      try{
-        const result=await teacherAuth("/user",{method:"PUT",token:link.token,body:{password}});
-        if(!card.isConnected)return;
-        if(!result.ok){
-          if([401,403].includes(result.status))return teacherLoginView(false,expired);
-          return setStatus(status,result.status===422?"Wybierz inne, silniejsze hasło.":"Nie udało się zmienić hasła. Spróbuj ponownie.",false);
-        }
-        form.reset();
-        teacherAuth("/logout?scope=local",{method:"POST",token:link.token}).catch(()=>{});
-        teacherLoginView(false);
-        $("#teacher-email").value=user.email;
-        setStatus($("#teacher-status"),"Hasło zmienione. Zaloguj się nowym hasłem.",true);
-      }catch{setStatus(status,"Błąd połączenia. Sprawdź, czy możesz zalogować się nowym hasłem.",false)}
-      finally{submit.disabled=false}
+  let url=teacherScriptURL;
+  if(!url)try{url=localStorage.getItem(scriptSetting)}catch{}
+  const setup=!googleEndpoint(url);
+  const title=setup?"Połącz arkusz kont":"Logowanie nauczyciela";
+  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice" width="100" height="58"><h1>'+title+'</h1>'+
+    (setup?'<p>Jednorazowa konfiguracja tej przeglądarki. Użyj wyłącznie adresu własnego wdrożenia Apps Script. Pod ten adres będą wysyłane dane logowania.</p><form id="teacher-setup" class="form"><div class="field"><label for="teacher-url">Adres aplikacji internetowej</label><input id="teacher-url" type="url" required autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div><button class="btn">Zapisz adres</button>':
+    '<p>Wpisz login i hasło nadane przez administratora arkusza. Dane klasy odblokujesz swoją dotychczasową frazą.</p><form id="teacher-login" class="form" method="post"><div class="field"><label for="teacher-email">Login</label><input id="teacher-email" type="text" required autocomplete="username" maxlength="100" autocapitalize="none" spellcheck="false"></div>'+
+    '<div class="field"><label for="teacher-password">Hasło</label><input id="teacher-password" type="password" maxlength="128" required autocomplete="current-password"></div><div class="toolbar"><button class="btn" type="submit">Zaloguj</button></div>')+
+    '<span id="teacher-status" class="status" role="status"></span></form>'+
+    (!setup&&!teacherScriptURL?'<details><summary>Adres usługi logowania</summary><p style="overflow-wrap:anywhere">'+esc(url)+'</p><button class="btn ghost" id="forget-script">Odłącz arkusz na tym urządzeniu</button></details>':'')+'</section>';
+  const status=$("#teacher-status");
+  if(setup){
+    $("#teacher-setup").onsubmit=e=>{
+      e.preventDefault();
+      const value=$("#teacher-url").value.trim();
+      if(!googleEndpoint(value))return setStatus(status,"Wklej adres aplikacji z script.google.com zakończony /exec.",false);
+      try{localStorage.setItem(scriptSetting,value)}catch{return setStatus(status,"Włącz pamięć witryny.",false)}
+      teacherOnlineView(calendar);
     };
-  }catch{if(card.isConnected)teacherLoginView(false,"Nie udało się sprawdzić linku. Sprawdź połączenie i poproś o nowy link.")}
-}
-function teacherLoginView(calendar,message){
-  hero(false);
-  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card" aria-labelledby="teacher-login-title"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="100" height="58"><h1 id="teacher-login-title">Logowanie nauczyciela</h1><p class="teacher-login-help" id="teacher-login-help">Jeżeli masz konto nauczyciela na inny adres, najpierw zaloguj się e-mailem i wybierz „Połącz z Google”.</p><button type="button" class="btn teacher-google" id="teacher-google">Zaloguj się przez Google</button><div class="teacher-or">lub użyj adresu e-mail</div><form id="teacher-login" class="form" aria-describedby="teacher-login-help">'+
-    '<div class="field"><label for="teacher-email">Adres e-mail</label><input id="teacher-email" type="email" autocomplete="username" required></div>'+
-    '<div class="field"><label for="teacher-password">Hasło</label><input id="teacher-password" type="password" autocomplete="current-password" required></div>'+
-    '<div class="toolbar"><button class="btn" type="submit">Zaloguj</button><button type="button" class="btn ghost" data-mail="magiclink">Wyślij link do logowania</button><button type="button" class="btn ghost" data-mail="recovery">Nie pamiętam hasła</button><span id="teacher-status" class="status" role="status"></span></div></form></section>';
-  var form=$("#teacher-login"),status=$("#teacher-status"),button=form.querySelector("button");
-  googleButton($("#teacher-google"),status,calendar,null);
-  bindTeacherMail(form,status);
-  if(message)setStatus(status,message,false);
-  form.onsubmit=async function(event){
-    event.preventDefault();
+    return;
+  }
+  const forget=$("#forget-script");
+  if(forget)forget.onclick=()=>{localStorage.removeItem(scriptSetting);teacherOnlineView(calendar)};
+  const form=$("#teacher-login"),button=form.querySelector("button");
+  form.onsubmit=async e=>{
+    e.preventDefault();
     if(button.disabled)return;
-    if(loginPause>Date.now())return setStatus(status,"Odczekaj minutę przed kolejną próbą.",false);
-    var password=$("#teacher-password");
-    var credentials={email:$("#teacher-email").value.trim(),password:password.value};
-    password.value="";
-    button.disabled=true;
-    setStatus(status,"Logowanie…");
+    const field=$("#teacher-password");
+    const body=JSON.stringify({akcja:"logowanie",login:$("#teacher-email").value.trim(),haslo:field.value});
+    field.value="";button.disabled=true;
+    setStatus(status,"Sprawdzanie konta…");
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
     try{
-      var response=await teacherAuth("/token?grant_type=password",{method:"POST",body:credentials});
-      credentials.password="";
-      if(!response.ok){loginFailures=loginFailures.filter(t=>t>Date.now()-60000);loginFailures.push(Date.now());if(response.status===429||loginFailures.length>=5)loginPause=Date.now()+60000;}
-      if(!response.ok){
-        const failure=await response.json().catch(()=>null);
-        throw new Error(teacherLoginError(response.status,failure?.code||failure?.error_code||failure?.error));
+      const response=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:controller.signal});
+      if(!response.ok)throw Error();
+      const result=await response.json();
+      if(!form.isConnected)return;
+      if(result.ok!==true){
+        const message={limit:"Za dużo prób. Odczekaj minutę.",busy:"Usługa jest zajęta. Spróbuj za chwilę.",denied:"Sprawdź login i hasło. Administrator może nadać nowe hasło w arkuszu."};
+        return setStatus(status,message[result.code]||"Sprawdź konfigurację wdrożenia Apps Script.",false);
       }
-      var result=await response.json();
-      if(!teacherHasRole(result.user))throw new Error("To konto nie ma dostępu nauczyciela.");
-      loginFailures=[];
-      var expires=Date.now()+Number(result.expires_in)*1000;
-      if(!result.access_token||!Number.isFinite(expires)||expires<=Date.now())throw new Error("Nie udało się potwierdzić sesji.");
-      if(form.isConnected)openTeacherPage(result.user,{token:result.access_token,expires:expires},calendar);
-    }catch(error){
-      if(form.isConnected)setStatus(status,error instanceof TypeError?"Nie udało się połączyć z Supabase.":error.message,false);
-    }finally{credentials.password="";if(form.isConnected)button.disabled=false}
+      if(!/^[a-f0-9-]{36}$/i.test(result.id)||typeof result.nazwa!=="string")throw Error();
+      openTeacherPage({id:result.id,nazwa:result.nazwa},{expires:Date.now()+3600000},calendar);
+    }catch{
+      if(form.isConnected)setStatus(status,"Nie udało się połączyć z arkuszem kont. Sprawdź adres /exec i dostęp do aplikacji internetowej.",false);
+    }finally{clearTimeout(timer);button.disabled=false}
   };
-}
-async function teacherOnlineView(calendar){
-  teacherAccount=null;
-  if(incomingTeacherLink){const link=incomingTeacherLink;incomingTeacherLink=null;return link.google?finishGoogle(link):teacherLinkView(link)}
-  var session=readTeacherSession();
-  if(!session||!session.token||!Number.isFinite(session.expires)||session.expires<=Date.now()){
-    clearTeacherSession();
-    return teacherLoginView(calendar);
-  }
-  hero(false);
-  app().innerHTML='<div id="teacher-check" class="empty" role="status">Sprawdzanie sesji nauczyciela…</div>';
-  var pending=$("#teacher-check");
-  try{
-    var response=await teacherAuth("/user",{token:session.token});
-    if(!pending.isConnected)return;
-    if(response.ok){
-      var account=await response.json();
-      if(!pending.isConnected)return;
-      if(teacherHasRole(account)&&session===memorySession)return openTeacherPage(account,session,calendar);
-    }
-    clearTeacherSession();
-    teacherLoginView(calendar,"Zaloguj się ponownie, aby otworzyć panel.");
-  }catch(error){
-    if(pending.isConnected){clearTeacherSession();teacherLoginView(calendar,"Nie udało się sprawdzić sesji. Spróbuj ponownie.");}
-  }
 }
 function teacherDataKey(){
   return teacherAccount?WY_LOCAL_KEY+":"+teacherAccount.id:WY_LOCAL_KEY;
@@ -2814,7 +2586,7 @@ function wyOpenLocal(){
     if(!out.isConnected)return;
     var state=wyLocalData();
     WY.dane=state.dane;WY.listy=state.listy;WY.zapisano=state.zapisano;
-    WY.konto={nazwa:teacherAccount?teacherAccount.email:"Tryb lokalny",admin:true};WY.konta=[];
+    WY.konto={nazwa:teacherAccount?teacherAccount.nazwa:"Tryb lokalny",admin:false};WY.konta=[];
     WY.tab="analiza";WY.lista=null;
     wyRender();
   }).catch(function(e){if(out.isConnected)out.textContent=e.message||"Nie udało się wczytać panelu."});
@@ -3885,7 +3657,7 @@ function exportAdmin(){
   confirmBtn($("#x-imp"),async function(){if(!parsed)return;var b=$("#x-imp");b.disabled=true;try{await Store.replaceAll(parsed,function(t){setStatus($("#x-st3"),t)});setStatus($("#x-st3"),"Przywrócono ✓",true)}catch(e){setStatus($("#x-st3"),errMsg(e),false)}updateNav()});
 }
 
-let incomingTeacherLink=takeGoogleCode()||takeTeacherLink();
+
 // Discard all other URL credentials before routing.
 const badAddress=/(?:^|[?#&])(haslo|hasło|password|pass|access_token|refresh_token|token|apikey)=/i;
 function scrubAddress(){
