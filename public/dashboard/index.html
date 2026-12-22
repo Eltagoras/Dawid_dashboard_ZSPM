@@ -755,6 +755,7 @@ html[data-theme="dark"] :is(.gapNotice,.gapLink,.gapFlag){--alert:#ffd18b}
 .notes [data-note]{width:100%;padding:18px 36px 22px 16px;text-align:left;overflow-wrap:anywhere}.notes span{font-size:.92rem;color:var(--muted);margin-top:8px;white-space:pre-wrap}.notes [data-del]{position:absolute;right:8px;top:8px;border-radius:50%;background:var(--paper);width:26px;height:26px}
 @media(max-width:850px){.calendarSplit,.proof{grid-template-columns:1fr}.calendarSplit aside{padding:0;border:none}.proof form{max-height:none}.calendarSplit aside>div{max-height:125px}.classTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.zspm .localInfo:not([open]){margin:0 0 12px}.day{padding:1px;min-height:34px}.schoolTabs{gap:14px;row-gap:0;font-size:.91rem}.diary .eventChip{height:8px;font-size:0}.views button{padding:4px 6px}.importBox #pickReports{width:100%}.zspm .zsband{padding:15px;gap:8px}.zstxt h1{font-size:1.25rem}.zstxt p{font-size:.84rem}.selectors label{width:100%}.paperScroll{max-height:66vh}}
 
+.attendanceLink{margin:18px 0;gap:16px;flex-wrap:wrap}.attendanceLink h3,.attendanceLink p{margin:0}.attendanceLink p{margin-top:5px}
 #riskPanel table{width:100%;min-width:610px;font-variant-numeric:tabular-nums}
 #riskPanel td{vertical-align:top;padding:9px 12px}
 #riskPanel .person td{border-top:2px solid var(--line)}
@@ -2124,7 +2125,7 @@ function mountRisks(R,files){
  const periods=files.filter(p=>!p.single).sort((a,b)=>date(b.to).localeCompare(date(a.to))||date(b.from).localeCompare(date(a.from)));
  const cols=[["name","Uczeń"],["fail","Jedynki"],["nk","NK"]];
  panel.insertAdjacentHTML("beforeend",'<p>NK oznacza nieklasyfikowanie z danego przedmiotu. Nie zwiększa liczby jedynek.</p>'+
- (periods.length?'<div class="selectors"><label>Frekwencja za okres<select id="riskPeriod">'+periods.map((p,i)=>'<option value="'+i+'">'+esc(p.from+" – "+p.to)+'</option>').join("")+'</select></label><span>„—” oznacza brak danych o frekwencji.</span></div>':'<p>Aby zobaczyć frekwencję przy przedmiotach, wczytaj PDF „Frekwencja na lekcjach przedmiotów”.</p>')+
+ (periods.length?'<div class="selectors"><label>Frekwencja za okres<select id="riskPeriod">'+periods.map((p,i)=>'<option value="'+i+'">'+esc(periodLabel(p))+'</option>').join("")+'</select></label><span>„—” oznacza brak danych o frekwencji.</span></div>':'<p>Aby zobaczyć frekwencję przy przedmiotach, wczytaj zestawienie „Frekwencja na lekcjach przedmiotów” (Excel lub PDF).</p>')+
  '<div class="reportScroll"><table class="reportTable"><thead><tr>'+cols.map(([k,label])=>'<th scope="col"><button class="sortHead" data-order="'+k+'">'+label+' <span></span></button></th>').join("")+'<th scope="col">Przedmiot i wpis</th>'+(periods.length?'<th scope="col">Frekwencja</th>':'')+'</tr></thead><tbody></tbody></table></div>');
  const select=$("#riskPeriod"),buttons=panel.querySelectorAll("[data-order]");
  const norm=x=>x.trim().toLowerCase().replace(/\s+/g," ");
@@ -2155,7 +2156,10 @@ function mountRisks(R,files){
   }).join("");
  }
  for(const b of buttons)b.onclick=()=>{const key=b.dataset.order;dir=key===order?-dir:key==="name"?1:-1;order=key;draw()};
- if(select)select.onchange=draw;
+ if(select){
+  select.selectedIndex=Math.max(0,periods.findIndex(p=>periodKey(p)===WY.dane.subjectPeriod));
+  select.onchange=()=>{WY.dane.activePeriod=WY.dane.subjectPeriod=periodKey(periods[select.value]);draw()};
+ }
  draw();
 }
 function classSummary(K,preview,R=classificationReport(K)){
@@ -2210,11 +2214,44 @@ function sortableTables(el){
   };
  }));
 }
+const attendanceSymbols=["●","▬","u","s","su","ns","z","w","Nz","ez","?"];
+function attendanceExcel(meta,blocks,records){
+ const dates=meta.zakres?.match(/(\d{2}\.\d{2}\.\d{4})\s*[-–—]\s*(\d{2}\.\d{2}\.\d{4})/);
+ const subjects=blocks.map(b=>b.title);
+ if(!dates)throw Error("Nie znaleziono dat w arkuszu „Opis parametrów”. Pobierz oryginalny plik z VULCAN.");
+ if(!blocks.length||new Set(subjects).size!==subjects.length||blocks.some(b=>b.map.pct==null))throw Error("Sprawdź nagłówki przedmiotów i kolumny „% frekwencji” w Excelu.");
+ const rows=[];
+ for(const r of records){
+  const u=wyUczen(r[1]);if(!u)continue;
+  const by=Object.create(null);
+  for(const b of blocks){
+   const pct=wyNum(r[b.map.pct]);
+   by[b.title]={pct,v:attendanceSymbols.map(k=>b.map[k]==null?"—":wyNum(r[b.map[k]])??"—")};
+  }
+  rows.push({...u,by});
+ }
+ if(!rows.length||new Set(rows.map(u=>u.nr)).size!==rows.length)throw Error("Wybierz jeden oddział i podział na uczniów.");
+ return {single:false,source:"Excel",group:meta.klasa||"",from:dates[1],to:dates[2],subjects,rows};
+}
+function periodKey(p){return [p.from,p.to,p.single,p.source].join("|")}
+function addPeriod(d,p){
+ d.periods=d.periods.filter(x=>periodKey(x)!==periodKey(p)).concat(p);
+ const date=x=>x.split(".").reverse().join("");
+ d.periods.sort((a,b)=>Number(a.single)-Number(b.single)||date(b.to).localeCompare(date(a.to))||date(b.from).localeCompare(date(a.from))||a.source.localeCompare(b.source));
+ if(!p.single){d.subjectPeriod=periodKey(p);d.activePeriod=d.subjectPeriod}
+ else if(!d.subjectPeriod)d.activePeriod=periodKey(p);
+}
+function periodLabel(p){return p.from+" – "+p.to+" · "+p.source}
+function showAttendance(d){
+ $("#wy-main").innerHTML=wyUpload()+wySciaga()+'<section class="panel" id="periodPanel"><h2>Frekwencja</h2><p>Wczytaj zestawienie „Frekwencja na lekcjach przedmiotów” (Excel lub PDF). Możesz wybrać kilka plików z różnych okresów.</p></section>';
+ wyBindUpload();
+ $("#pickReports").textContent="Wgraj plik";
+ if(d?.periods.length)attendanceView(d.periods);
+}
 function attendanceView(files){
  const el=$("#periodPanel");
- const date=x=>x.split(".").reverse().join("");
- const all=files.slice().sort((a,b)=>date(b.from).localeCompare(date(a.from)));
- el.innerHTML='<h2>Frekwencja z PDF</h2><div class="selectors"><label>Okres i rodzaj raportu<select id="period">'+all.map((p,i)=>'<option value="'+i+'">'+esc(p.from+" – "+p.to)+(p.single?" · pojedyncze lekcje":" · przedmioty")+'</option>').join("")+'</select></label><label id="periodSubject">Przedmiot<select id="pdfSubject"></select></label><label>Szukaj ucznia<input type="search" id="pdfQuery" placeholder="Nazwisko lub numer"></label><label><input id="under80" type="checkbox"> Poniżej 80%</label></div><div id="periodResult"></div>';
+ const all=files;
+ el.innerHTML='<h2>Frekwencja</h2><p class="note">Zakres dat pochodzi z raportu. Aby porównać okresy, wczytaj kolejne zestawienie z innym zakresem dat.</p><div class="selectors"><label>Okres i rodzaj raportu<select id="period">'+all.map((p,i)=>'<option value="'+i+'">'+esc(periodLabel(p))+(p.single?" · pojedyncze lekcje":" · przedmioty")+'</option>').join("")+'</select></label><label id="periodSubject">Przedmiot<select id="pdfSubject"></select></label><label>Szukaj ucznia<input type="search" id="pdfQuery" placeholder="Nazwisko lub numer"></label><label><input id="under80" type="checkbox"> Poniżej 80%</label></div><div id="periodResult"></div>';
  const render=()=>{
   const file=all[$("#period").value],q=$("#pdfQuery").value.toLowerCase().trim(),sub=$("#pdfSubject").value;
   const list=file.rows.filter(x=>!q||x.kto.toLowerCase().includes(q)||String(x.nr)===q);
@@ -2227,24 +2264,24 @@ function attendanceView(files){
    const chosen=list.filter(u=>!$("#under80").checked||u.by[sub].pct!=null&&u.by[sub].pct<80);
    const pcts=chosen.map(u=>u.by[sub].pct).filter(Number.isFinite);
    txt=(pcts.length?wyFmt(wyMean(pcts))+"% · średnia z "+pcts.length+" wyników":"Brak odnotowanej frekwencji")+" · "+(chosen.length-pcts.length)+" bez wyniku. Kolumny według symboli VULCAN.";
-   rows=[["Nr","Uczeń","Frekwencja","●","▬","u","s","su","ns","z","w","Nz","ez","?"],...chosen.map(u=>[u.nr,u.kto,u.by[sub].pct==null?"—":wyFmt(u.by[sub].pct)+"%",...u.by[sub].v])];
+   rows=[["Nr","Uczeń","Frekwencja",...attendanceSymbols],...chosen.map(u=>[u.nr,u.kto,u.by[sub].pct==null?"—":wyFmt(u.by[sub].pct)+"%",...u.by[sub].v])];
    const bars=file.subjects.filter(s=>s!=="Wszystkie wpisy").map(s=>[s,wyMean(chosen.map(u=>u.by[s].pct).filter(Number.isFinite))]).filter(x=>Number.isFinite(x[1])).sort((a,b)=>a[1]-b[1]);
    chart=bars.length?reportChart("Najniższe średnie frekwencje (%) · wybrane osoby",bars.slice(0,6).map(([s,v])=>[s,+v.toFixed(2)]),100):"";
   }
   $("#periodResult").innerHTML='<p>'+esc(txt)+'</p><div class="reportScroll">'+reportTable(rows)+'</div>'+chart;
   sortableTables($("#periodResult"));
  };
+ $("#period").selectedIndex=Math.max(0,all.findIndex(p=>periodKey(p)===WY.dane.activePeriod));
  $("#period").onchange=()=>{
-  const p=all[$("#period").value];$("#periodSubject").hidden=$("#under80").parentNode.hidden=p.single;
+  const p=all[$("#period").value];WY.dane.activePeriod=periodKey(p);if(!p.single)WY.dane.subjectPeriod=periodKey(p);$("#periodSubject").hidden=$("#under80").parentNode.hidden=p.single;
   $("#pdfSubject").innerHTML=p.subjects.map(s=>'<option>'+esc(s)+'</option>').join("");if(p.subjects.includes("Wszystkie wpisy"))$("#pdfSubject").value="Wszystkie wpisy";render();
  };
  $("#pdfSubject").onchange=$("#pdfQuery").oninput=$("#under80").onchange=render;$("#period").onchange();
 }
 function showClassification(){
  const d=WY.dane,K=d?.klasyfikacja,R=K&&classificationReport(K),m=$("#wy-main");
- m.innerHTML=wyUpload()+wySciaga()+(R?classSummary(K,false,R):"")+(d?.periods.length?'<section class="panel" id="periodPanel"></section>':"")+(R?reportExport(R):"");
+ m.innerHTML=wyUpload()+wySciaga()+(R?classSummary(K,false,R):"")+(R?reportExport(R):"");
  wyBindUpload();sortableTables(m);
- if(d?.periods.length)attendanceView(d.periods);
  if(!R)return;
  mountRisks(R,d.periods);
  if($("#showMissing"))$("#showMissing").onclick=()=>{WY.tab="students";wyRender();$("#wy-out").scrollIntoView();$("#classFilter").value="missing";$("#classFilter").dispatchEvent(new Event("input",{bubbles:true}));m.parentElement?.scrollIntoView()};
@@ -2296,7 +2333,7 @@ function wyParse(wb){
   }
   if(wb.Sheets["Frekwencja oddziałów"]){
     var R=wyRows(wb.Sheets["Frekwencja oddziałów"]),h1=R[0],h2=R[1],bl=[];
-    for(var i=2;i<h1.length;i++) if(h1[i]) bl.push({kod:/Wszystkie wpisy/i.test(h1[i])?"*":wyKod(h1[i]),nazwa:wyNazwa(h1[i]),col:i});
+    for(var i=2;i<h1.length;i++) if(h1[i]) bl.push({title:String(h1[i]).trim(),kod:/Wszystkie wpisy/i.test(h1[i])?"*":wyKod(h1[i]),nazwa:wyNazwa(h1[i]),col:i});
     bl.forEach(function(b,j){b.end=j+1<bl.length?bl[j+1].col:h2.length;b.map={};for(var c=b.col;c<b.end;c++){var t=String(h2[c]).trim();if(!t)continue;if(t==="% frekwencji")b.map.pct=c;else if(b.map[t]==null)b.map[t]=c}});
     var ucz={};
     R.slice(2).forEach(function(r){var u=wyUczen(r[1]);if(!u)return;
@@ -2304,7 +2341,10 @@ function wyParse(wb){
         var x={ob:g("●"),nb:g("▬"),u:g("u"),s:g("s"),su:g("su"),ns:g("ns"),z:g("z"),pct:b.map.pct==null?null:wyNum(r[b.map.pct])};
         if(x.ob+x.nb+x.u+x.s+x.su+x.ns+x.z===0)return;(ucz[u.nr]=ucz[u.nr]||{kto:u.kto,f:{}}).f[b.kod]=x})});
     if(!Object.keys(ucz).length&&R.slice(2).some(function(r){return String(r[0]||"").trim()}))out.frekwencjaBlad="oddzial";
-    else out.frekwencja={przedmioty:bl.filter(function(b){return b.kod!=="*"}).map(function(b){return {kod:b.kod,nazwa:b.nazwa}}),uczniowie:ucz};
+    else {
+      out.period=attendanceExcel(out.meta,bl,R.slice(2));
+      out.frekwencja={przedmioty:bl.filter(function(b){return b.kod!=="*"}).map(function(b){return {kod:b.kod,nazwa:b.nazwa}}),uczniowie:ucz};
+    }
   }
   if(wb.Sheets["Oceny Niedostateczne"]){
     var R=wyRows(wb.Sheets["Oceny Niedostateczne"]),z={};
@@ -2720,12 +2760,14 @@ function wyRender(){
  const t=WY.tab,D=WY.dane;
  const items=[["klasyfikacja","Klasyfikacja / Analiza / Raporty"]];
  if(D?.klasyfikacja)items.push(["students","Uczniowie"]);
+ items.push(["attendance","Frekwencja"]);
  if(hasReports(D))items.push(["analiza","Pozostałe zestawienia"]);
  items.push(["parents","Widok dla rodziców"],["narzedzia","Narzędzia"],["notes","Notatki"]);
  out.innerHTML='<nav class="schoolTabs">'+items.map(([id,label])=>'<button data-wyt="'+id+'" '+(id==="parents"?'disabled title="W przygotowaniu"':id===(["listy","board"].includes(t)?"narzedzia":t)?'aria-current="page"':'')+'>'+label+'</button>').join("")+'</nav><div id="wy-main"></div>';
  $$("[data-wyt]",out).forEach(b=>b.onclick=()=>{WY.tab=b.dataset.wyt;wyRender()});
  $("#wy-sub").textContent=D?.klasyfikacja?[D.klasyfikacja.klasa,D.klasyfikacja.okres].filter(Boolean).join(" · "):"Kalendarz, analizy i sprawy klasy";
  if(t==="students")return studentTab(classificationReport(D.klasyfikacja));
+ if(t==="attendance")return showAttendance(D);
  if(t==="analiza")return wyAnaliza();
  if(t==="notes")return teacherNotes();
  if(t==="narzedzia"||t==="listy"){
@@ -3076,7 +3118,7 @@ var WY_PLIKI=[
  {k:"uwagi",n:"Wykaz pochwał i uwag",f:"Wykaz_uwag_pochwał.xlsx",a:"Wykaz pochwał i uwag",p:"dziennik klasy, ten sam okres co frekwencja",w:"lista uwag i pochwał pod tabelą (plik nieobowiązkowy)"}];
 function wySciaga(){
  const base="Wychowawca › Zestawienia › ";
- const paths=["Klasyfikacja › Klasyfikacja › 2b (T18) › Cały oddział › wybierz okres › Pobierz XLS","Oceny › rozkład ocen cząstkowych uczniów według przedmiotów › 2b","Frekwencja › Frekwencja na lekcjach przedmiotów › 2b › zakres dat › wszystkie przedmioty › podział na uczniów","Oceny › przewidywane oceny niedostateczne › 2b","Pochwały i uwagi › Wykaz pochwał i uwag › 2b","Frekwencja › Uczniowie opuszczający pojedyncze lekcje › 2b › zakres dat"];
+ const paths=["Klasyfikacja › Klasyfikacja › 2b (T18) › Cały oddział › wybierz okres › Pobierz XLS","Oceny › rozkład ocen cząstkowych uczniów według przedmiotów › 2b","Frekwencja › Frekwencja na lekcjach przedmiotów › 2b › zakres dat › wszystkie przedmioty › podział na uczniów › pobierz XLS lub PDF. W Excelu sprawdź „Opis parametrów” › „Badany okres”","Oceny › przewidywane oceny niedostateczne › 2b","Pochwały i uwagi › Wykaz pochwał i uwag › 2b","Frekwencja › Uczniowie opuszczający pojedyncze lekcje › 2b › zakres dat"];
  return '<details class="guide"><summary>Ściągawka · skąd pobrać pliki w VULCAN?</summary><p>W miejsce 2b wybierz swoją klasę. Zachowaj oryginalny plik. Każdy miesiąc pobierz osobno, jeśli chcesz go analizować oddzielnie.</p><ol>'+
  [...WY_PLIKI,{f:"Uczniowie opuszczający pojedyncze lekcje.pdf",w:"liczba opuszczonych pojedynczych lekcji w całym wybranym okresie"}].map((x,i)=>'<li><b>'+esc(x.f)+(i===2?" lub PDF":"")+'</b><br>'+base+paths[i]+'<br><span class="note">'+esc(x.w)+'</span></li>').join("")+'</ol></details>';
 }
@@ -3135,7 +3177,7 @@ async function attendancePdf(buffer){
    if(!n||n!==block.length)bad();
   }
   if(!rows.length||new Set(rows.map(u=>u.nr)).size!==rows.length||(!single&&rows.some(u=>Object.keys(u.by).length!==subjects.size)))bad();
-  return {single,group,from:period[1],to:period[2],rows,subjects:[...subjects]};
+  return {single,source:"PDF",group,from:period[1],to:period[2],rows,subjects:[...subjects]};
  }finally{await job.destroy()}
 }
 // VULCAN reports normally contain "Surname Firstname [other given names]" in one cell.
@@ -3174,7 +3216,23 @@ function editRoster(){
   reportNames(d);box.remove();wyRender();
  };
 }
+function attendanceLink(){
+ const files=WY.dane?.periods;
+ if(!files?.length||WY.tab==="attendance")return;
+ const box=document.createElement("section");
+ box.className="panel spread attendanceLink";
+ box.innerHTML='<div><h3>Frekwencja</h3><p class="note"></p></div><button type="button" class="btn" id="openAttendance">Zobacz rozkład frekwencji →</button>';
+ $("#wy-main .guide").after(box);
+ const update=()=>{
+  const file=files.find(p=>periodKey(p)===WY.dane.activePeriod)||files[0];
+  box.querySelector("p").textContent=periodLabel(file)+" · "+file.rows.length+" os. · "+(file.single?"pojedyncze lekcje":"frekwencja według przedmiotów");
+ };
+ update();
+ box.querySelector("button").onclick=()=>{WY.tab="attendance";wyRender();$("#wy-out").scrollIntoView({block:"start"})};
+ $("#wy-main").addEventListener("change",e=>{if(e.target.id==="riskPeriod")update()});
+}
 function wyBindUpload(){
+ attendanceLink();
  const f=$("#wy-f"),pv=$("#wy-prev");
  $("#pickReports").onclick=()=>f.click();
  if($("#editNames"))$("#editNames").onclick=editRoster;
@@ -3193,25 +3251,26 @@ function wyBindUpload(){
     const b=await file.arrayBuffer();
     if(/\.pdf$/i.test(file.name)){
      const part=await attendancePdf(b);
-     next.periods=next.periods.filter(x=>x.single!==part.single||x.from!==part.from||x.to!==part.to||x.group!==part.group).concat(part);
+     addPeriod(next,part);
     }else{
      const part=wyParse(XLSX.read(b,{type:"array",cellStyles:true,sheetStubs:true}));
      if(!hasReports(part)&&!part.klasyfikacja)throw Error("Nie rozpoznano zestawienia "+file.name+". Pobierz plik z podziałem na uczniów.");
      if(part.klasyfikacja&&++count>1)throw Error("Wczytaj jeden okres klasyfikacji naraz.");
      next=wyMerge(next,part);
+     if(part.period){addPeriod(next,part.period);next.frekwencja.zakres=part.meta.zakres}
     }
    }
    const groups=[next.klasyfikacja?.klasa,next.meta?.klasa,...next.periods.map(p=>p.group)].filter(Boolean).map(s=>s.split(/\s/)[0].toLowerCase());
    if(new Set(groups).size>1)throw Error("Pliki dotyczą różnych klas. Wyczyść analizę przed zmianą klasy.");
    if(!pv.isConnected||!activeVault(vault))return;
-   reportNames(next);WY.dane=next;WY.tab=hasReports(next)&&!next.klasyfikacja&&!next.periods.length?"analiza":"klasyfikacja";wyRender();$("#wy-out").scrollIntoView({block:"start"});
+   reportNames(next);WY.dane=next;WY.tab=!count&&next.periods.length&&WY.tab==="attendance"?"attendance":hasReports(next)&&!next.klasyfikacja&&!next.periods.length?"analiza":"klasyfikacja";wyRender();$("#wy-out").scrollIntoView({block:"start"});
   }catch(e){if(pv.isConnected){pv.textContent=e.message;$("#pickReports").disabled=false}}
  };
 }
 function wyAnaliza(){
   var out=$("#wy-main");if(!out)return;var D=WY.dane;
   if(!D){out.innerHTML=wyUpload()+wySciaga()+'<div class="empty">Brak danych. Wczytaj zestawienia z dziennika powyżej.</div>';wyBindUpload();return}
-  var S=wyStats(D),K=S.kpi,P=WY.rodzice,m=D.meta||{};WY.S=S;
+  var S=wyStats(D),K=S.kpi,P=WY.rodzice,m={...D.meta,zakres:D.frekwencja?.zakres};WY.S=S;
   $("#wy-sub").textContent="Klasa "+(m.klasa||"")+(m.okres?" · "+m.okres:"")+(m.zakres?" · frekwencja: "+m.zakres:"")+(WY.zapisano?" · dane z "+new Date(WY.zapisano).toLocaleDateString("pl-PL"):"");
   var kp=function(v,l,cls,sub){return '<div class="kpi '+(cls||"")+'"><b>'+v+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'};
   var zc=S.przedm.filter(function(p){return p.zagr}).sort(function(a,b){return b.zagr-a.zagr});
