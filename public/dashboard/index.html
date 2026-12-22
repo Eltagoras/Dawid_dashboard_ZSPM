@@ -2356,7 +2356,7 @@ function openTeacherPage(account,session,calendar){
   if(activeVault(vault))bar.after(vaultControls());
 }
 // The login URL must never come from an imported backup, URL parameter or course material.
-const teacherScriptURL="";
+const teacherScriptURL="https://script.google.com/macros/s/AKfycby9KsJHOyOb1-gcykasIa1i4rW0u5npAVn_46M1As8WGqzUevq7kolSvpN1LsB9Zuts/exec";
 const scriptSetting="zspm:teacher-script:v1";
 function teacherOnlineView(calendar){
   if(teacherAccount&&memorySession?.expires>Date.now())return openTeacherPage(teacherAccount,memorySession,calendar);
