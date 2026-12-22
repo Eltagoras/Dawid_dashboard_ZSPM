@@ -755,6 +755,20 @@ html[data-theme="dark"] :is(.gapNotice,.gapLink,.gapFlag){--alert:#ffd18b}
 .notes [data-note]{width:100%;padding:18px 36px 22px 16px;text-align:left;overflow-wrap:anywhere}.notes span{font-size:.92rem;color:var(--muted);margin-top:8px;white-space:pre-wrap}.notes [data-del]{position:absolute;right:8px;top:8px;border-radius:50%;background:var(--paper);width:26px;height:26px}
 @media(max-width:850px){.calendarSplit,.proof{grid-template-columns:1fr}.calendarSplit aside{padding:0;border:none}.proof form{max-height:none}.calendarSplit aside>div{max-height:125px}.classTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.zspm .localInfo:not([open]){margin:0 0 12px}.day{padding:1px;min-height:34px}.schoolTabs{gap:14px;row-gap:0;font-size:.91rem}.diary .eventChip{height:8px;font-size:0}.views button{padding:4px 6px}.importBox #pickReports{width:100%}.zspm .zsband{padding:15px;gap:8px}.zstxt h1{font-size:1.25rem}.zstxt p{font-size:.84rem}.selectors label{width:100%}.paperScroll{max-height:66vh}}
 
+#riskPanel table{width:100%;min-width:610px;font-variant-numeric:tabular-nums}
+#riskPanel td{vertical-align:top;padding:9px 12px}
+#riskPanel .person td{border-top:2px solid var(--line)}
+#riskPanel .person td:first-child{width:25%;font-weight:600;white-space:normal}
+#riskPanel .total,#riskPanel th:nth-child(2),#riskPanel th:nth-child(3){width:6rem;text-align:center;font-weight:700}
+#riskPanel .percent,#riskPanel th:nth-child(5){text-align:right;width:8rem}
+#riskPanel .riskSubject{display:grid;grid-template-columns:2rem 1fr;gap:10px;white-space:normal;align-items:start}
+#riskPanel .riskSubject b{text-align:center;border-radius:6px;background:#ffe5ea;color:#962140}
+#riskPanel .riskSubject .nk{background:#ffedc8;color:#7a4500}
+#wy-main .reportExport{background:#592ba2;color:white}
+#wy-main .reportExport :is(h2,p){color:white}
+#wy-main .reportExport button.btn{background:white!important;color:#502299!important;border:1px solid white!important}
+#wy-main .reportExport button.btn.ghost{background:transparent!important;color:white!important}
+#wy-main .reportExport button.btn:hover{background:#efe5ff!important;color:#421785!important}
 </style>
 </head>
 <body>
@@ -2103,14 +2117,54 @@ function protocolWord(R,fields,school,aggregate=false){
   link.href=URL.createObjectURL(new Blob([C.write(zip,{type:"array",fileType:"zip"})],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}));
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
+function mountRisks(R,files){
+ const panel=$("#riskPanel"), pupils=R.pupils.filter(u=>u.fail.length||u.nk.length);
+ if(!pupils.length){panel.insertAdjacentHTML("beforeend","<p>Brak ocen niedostatecznych i NK.</p>");return}
+ const date=x=>x.split(".").reverse().join("");
+ const periods=files.filter(p=>!p.single).sort((a,b)=>date(b.to).localeCompare(date(a.to))||date(b.from).localeCompare(date(a.from)));
+ const cols=[["name","Uczeń"],["fail","Jedynki"],["nk","NK"]];
+ panel.insertAdjacentHTML("beforeend",'<p>NK oznacza nieklasyfikowanie z danego przedmiotu. Nie zwiększa liczby jedynek.</p>'+
+ (periods.length?'<div class="selectors"><label>Frekwencja za okres<select id="riskPeriod">'+periods.map((p,i)=>'<option value="'+i+'">'+esc(p.from+" – "+p.to)+'</option>').join("")+'</select></label><span>„—” oznacza brak danych o frekwencji.</span></div>':'<p>Aby zobaczyć frekwencję przy przedmiotach, wczytaj PDF „Frekwencja na lekcjach przedmiotów”.</p>')+
+ '<div class="reportScroll"><table class="reportTable"><thead><tr>'+cols.map(([k,label])=>'<th scope="col"><button class="sortHead" data-order="'+k+'">'+label+' <span></span></button></th>').join("")+'<th scope="col">Przedmiot i wpis</th>'+(periods.length?'<th scope="col">Frekwencja</th>':'')+'</tr></thead><tbody></tbody></table></div>');
+ const select=$("#riskPeriod"),buttons=panel.querySelectorAll("[data-order]");
+ const norm=x=>x.trim().toLowerCase().replace(/\s+/g," ");
+ const byName=(a,b)=>a.kto.localeCompare(b.kto,"pl")||a.nr-b.nr;
+ let order="fail",dir=-1;
+ function draw(){
+  const period=periods[select?.value], subjects=new Map();
+  for(const s of period?.subjects||[]){
+   const key=norm(s.replace(/\s*\([^()]*\)\s*$/,""));
+   subjects.set(key,subjects.has(key)?null:s);
+  }
+  for(const b of buttons){
+   const active=b.dataset.order===order;
+   b.querySelector("span").textContent=active?(dir===1?"↑":"↓"):"↕";
+   if(active)b.parentElement.setAttribute("aria-sort",dir===1?"ascending":"descending");
+   else b.parentElement.removeAttribute("aria-sort");
+  }
+  pupils.sort((a,b)=>order==="name"?dir*byName(a,b):dir*(a[order].length-b[order].length)||byName(a,b));
+  panel.querySelector("tbody").innerHTML=pupils.map(u=>{
+   const match=period?.rows.filter(v=>+v.nr===+u.nr&&norm(v.kto)===norm(u.kto));
+   const entries=[...u.fail.map(s=>[s,"1"]),...u.nk.map(s=>[s,"NK"])];
+   const span=' rowspan="'+entries.length+'"';
+   return entries.map(([name,grade],i)=>{
+    const subject=subjects.get(norm(name)),pct=subject&&match?.length===1?match[0].by[subject]?.pct:null;
+    return '<tr class="'+(i?"continuation":"person")+'" data-nr="'+Number(u.nr)+'">'+(i?"":'<td'+span+'>'+Number(u.nr)+'. '+esc(u.kto)+'</td><td'+span+' class="total">'+u.fail.length+'</td><td'+span+' class="total">'+u.nk.length+'</td>')+
+    '<td><div class="riskSubject"><b class="'+(grade==="1"?"one":"nk")+'">'+grade+'</b>'+esc(name)+'</div></td>'+(period?'<td class="percent">'+(Number.isFinite(pct)?wyFmt(pct)+"%":"—")+'</td>':'')+'</tr>';
+   }).join("");
+  }).join("");
+ }
+ for(const b of buttons)b.onclick=()=>{const key=b.dataset.order;dir=key===order?-dir:key==="name"?1:-1;order=key;draw()};
+ if(select)select.onchange=draw;
+ draw();
+}
 function classSummary(K,preview,R=classificationReport(K)){
   const priv=true,privacy="";
   const ranges=R.range.map(([k,v])=>esc(k)+" <b>"+wyFmt(v)+"</b>"+(priv?" · "+esc(R.pupils.filter(u=>u.avg===v).map(u=>u.kto).join(", ")):"")).join("<br>");
-  const risks=[R.concerns[0].slice(0,3),...R.concerns.slice(1).filter(a=>a[1]!=="—"||a[2]!=="—").map(a=>a.slice(0,3))];
-  const privateRows=priv?'<section class="panel"><h3>Oceny niedostateczne i nieklasyfikowanie</h3>'+(risks.length>1?'<div class="reportScroll">'+reportTable(risks)+'</div>':'Brak wpisów.')+'<h3 class="honor">Kandydaci do wyróżnienia</h3><p>'+esc(R.pupils.filter(u=>u.distinction).map(u=>u.kto+" ("+wyFmt(u.avg)+")").join(", ")||"—")+'</p><p class="note">Średnia od 4,75, zachowanie wzorowe lub bardzo dobre, bez jedynek i NK. Sprawdź braki przed zatwierdzeniem.</p></section>':"";
+  const privateRows=priv?'<section class="panel" id="riskPanel"><h3>Oceny niedostateczne i nieklasyfikowanie</h3></section><section class="panel"><h3>Kandydaci do wyróżnienia</h3><p>'+esc(R.pupils.filter(u=>u.distinction).map(u=>u.kto+" ("+wyFmt(u.avg)+")").join(", ")||"—")+'</p><p class="note">Średnia od 4,75, zachowanie wzorowe lub bardzo dobre, bez jedynek i NK. Sprawdź braki przed zatwierdzeniem.</p></section>':"";
   const bars=R.subjects.slice().sort((a,b)=>(a.avg??9)-(b.avg??9)).map(p=>'<div class="classBar"><span>'+esc(p.name)+(p.counts[5]?' · ndst. '+p.counts[5]:'')+(p.nk?' · NK '+p.nk:'')+'</span><i><b style="width:'+100*p.avg/6+'%"></b></i><strong>'+wyFmt(p.avg)+'</strong></div>').join("");
-  const first='<div class="classReport"><div class="classHead"><h2>'+esc(R.title)+'</h2></div>'+privacy+classAlerts(R)+reportCards(R)+'<p>'+(K.baseline!=null?'Stan 1 IX: <b>'+K.baseline+'</b> · obecnie: <b>'+R.n+'</b> · ':'')+(K.onDate?'Frekwencja oddziału na '+esc(K.onDate.date)+': <b>'+wyFmt(K.onDate.value)+'%</b>':'')+'</p>'+'<p class="note classificationNote">'+R.note+'</p>'+reportCharts(R)+'<div>'+ranges+'</div>'+privateRows+(K.absences?.length?'<details class="panel reportDetails"><summary>Nieobecności na przedmiotach z oceną niedostateczną</summary><div class="reportScroll">'+reportTable([["Uczeń","Przedmiot","Usprawiedliwione","Nieusprawiedliwione"],...K.absences])+'</div></details>':"")+
-    '<section class="panel"><h3>Przedmioty</h3><p class="note">Średnie z dziennika lub obliczone z ocen liczbowych. NK i zwolnienia są liczone osobno.</p>'+bars+'<details class="reportDetails"><summary>Rozkład ocen według przedmiotu</summary>'+subjectBreakdown(R)+'<div class="reportScroll">'+reportTable(R.subTable)+'</div></details></section>';
+  const first='<div class="classReport"><div class="classHead"><h2>'+esc(R.title)+'</h2></div>'+privacy+classAlerts(R)+reportCards(R)+'<p>'+(K.baseline!=null?'Stan 1 IX: <b>'+K.baseline+'</b> · obecnie: <b>'+R.n+'</b> · ':'')+(K.onDate?'Frekwencja oddziału na '+esc(K.onDate.date)+': <b>'+wyFmt(K.onDate.value)+'%</b>':'')+'</p>'+'<p class="note classificationNote">'+R.note+'</p>'+reportCharts(R)+'<div>'+ranges+'</div>'+privateRows+
+    '<section class="panel"><h3>Przedmioty</h3><p class="note">Średnia obejmuje tylko oceny od 1 do 6. Nieklasyfikowanie (NK) i zwolnienie z przedmiotu nie zmieniają średniej.</p>'+bars+'<details class="reportDetails"><summary>Rozkład ocen według przedmiotu</summary>'+subjectBreakdown(R)+'<div class="reportScroll">'+reportTable(R.subTable)+'</div></details></section>';
   return first+"</div>";
 }
 function classAlerts(R){
@@ -2147,7 +2201,7 @@ function sortCell(a,b,dir){
  return x===null||y===null?(x===null)-(y===null):dir*(typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),"pl",{numeric:true}));
 }
 function sortableTables(el){
- $$("table.reportTable",el).forEach(t=>Array.from(t.tHead.rows[0].cells).forEach((h,i)=>{
+ $$("table.reportTable:not(#riskPanel table)",el).forEach(t=>Array.from(t.tHead.rows[0].cells).forEach((h,i)=>{
   const b=document.createElement("button");b.className="sortHead";b.textContent=h.textContent+" ↕";h.replaceChildren(b);
   b.onclick=()=>{
    const dir=h.getAttribute("aria-sort")==="ascending"?-1:1;
@@ -2192,6 +2246,7 @@ function showClassification(){
  wyBindUpload();sortableTables(m);
  if(d?.periods.length)attendanceView(d.periods);
  if(!R)return;
+ mountRisks(R,d.periods);
  if($("#showMissing"))$("#showMissing").onclick=()=>{WY.tab="students";wyRender();$("#wy-out").scrollIntoView();$("#classFilter").value="missing";$("#classFilter").dispatchEvent(new Event("input",{bubbles:true}));m.parentElement?.scrollIntoView()};
  $("#protocolOpen").onclick=()=>protocolPreview(R);
  for(const id of ["classPDF","classWord"])$("#"+id).onclick=async function(){
