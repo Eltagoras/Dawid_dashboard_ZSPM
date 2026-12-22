@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=zspm-pen">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pracownia grafiki, reklamy i druku</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style id="css">
+.reportExport{margin-top:42px;border-top:3px solid #9255de!important}.reportExport>summary{font-size:1.28rem;font-weight:750;cursor:pointer}.reportExport .classHead{margin:22px 0 12px}.reportExport .reportDetails{margin-top:25px} #wy-main{scroll-margin-top:115px}
 :root{
   --paper:#f4f5f8; --card:#ffffff; --ink:#111a2e; --muted:#5d6679; --line:#e2e5ec; --line2:#eef0f4;
   --navy:#0d1830; --navy2:#1a2b52; --accent:#f2a33a; --c:#1a2b52;
@@ -710,7 +712,7 @@ html[data-theme="dark"] :is(.gapNotice,.gapLink,.gapFlag){--alert:#ffd18b}
 </style>
 </head>
 <body>
-<div id="root"></div>
+<div id="root"><p class="wrap" role="status">Wczytywanie dashboardu… <a href="./index.html">Otwórz ponownie</a></p></div>
 <script id="app-js">
 (function(){
 "use strict";
@@ -1844,30 +1846,67 @@ function reportExcel(R,privateView){
   XLSX.writeFile(book,reportName(R)+(privateView?"":"_zbiorczo")+".xlsx");
 }
 
-function printClassification(R,privateView){
-  const style='@page{size:A4;margin:13mm}*{box-sizing:border-box;print-color-adjust:exact}body{margin:0;color:#292135;font:9pt/1.35 "Segoe UI",sans-serif}article+article{break-before:page}header{font-weight:bold;letter-spacing:.08em;color:#6b349e;border-bottom:2px solid;padding-bottom:6pt}h1{font-size:15pt;margin:10pt 0}h2,h3{break-after:avoid;font-size:11pt;margin:11pt 0 5pt}p{margin:6pt 0}small{float:right}.classPair,.classTiles{display:grid;grid-template-columns:1fr 1fr;gap:8pt}.classTiles{grid-template-columns:repeat(4,1fr);gap:4pt}.classTiles div{background:#f4eef9;border-radius:4pt;padding:5pt;font-size:8pt}.classTiles strong{display:block;color:#562988;font-size:13pt}.classBar{display:grid;grid-template-columns:48% 1fr 24pt;align-items:center;margin:3pt 0;font-size:8pt}.classBar i,.classBar b{display:block;height:5pt;border-radius:3pt;background:#eee7f5}.classBar b{background:#8856bd}.classBar strong{text-align:right}table{border-collapse:collapse;width:100%;font-size:8pt}tr{break-inside:avoid}th,td{padding:3pt 4pt;border-bottom:.5pt solid #ddd7eb;text-align:left;overflow-wrap:anywhere}th{background:#522e79;color:white}tbody tr:nth-child(even){background:#f7f5fa}.subjects td:first-child{width:43%}.issues{table-layout:fixed}.sign{margin:35pt 0 0 auto;width:150pt;text-align:center;border-top:1px solid #999}.warning{padding:5pt 8pt;border-left:3pt solid #c56717;background:#fff2dc}';
-  const page=(label,content)=>'<article><header><small>'+esc(new Date().toLocaleDateString("pl-PL"))+'</small>ZSPM KATOWICE · '+label+'</header><h1>'+esc(R.title)+'</h1>'+content+'</article>';
-  const warnings=R.gaps.count?'<p class="warning">Wyniki wstępne · brakujące oceny: '+R.gaps.count+'. '+R.gaps.likely.map(x=>esc(x.name)+' ('+x.count+')').join(", ")+'</p>':"";
-  let html=page(privateView?"RAPORT WYCHOWAWCY":"RAPORT ZBIORCZY",reportCards(R)+warnings+reportCharts(R)+'<p>'+R.note+'</p><p>'+R.range.map(([k,v])=>k+' <b>'+wyFmt(v)+'</b>').join(" · ")+'</p><p>Do wyróżnienia: średnia od 4,75, zachowanie co najmniej bardzo dobre, bez NK i ocen niedostatecznych. Wynik wymaga potwierdzenia.</p>');
-  html+=page("PRZEDMIOTY",reportTable(R.subTable,"subjects")+'<p>NK · nieklasyfikowanie &nbsp; Zw. · zwolnienie. Średnia nie uwzględnia wpisów literowych.</p>');
-  if(privateView){
-    html+=page("UCZNIOWIE",reportTable(R.roster)+'<p>Kolumna NK podaje liczbę przedmiotów. W podsumowaniu klasy każdy uczeń jest liczony raz.</p>');
-    html+=page("DANE DO SPRAWOZDANIA",'<h2>Oceny niedostateczne, NK i braki</h2>'+(R.concerns.length>1?reportTable(R.concerns,"issues"):"Brak wpisów.")+'<h2>Kandydaci do wyróżnienia</h2>'+esc(R.pupils.filter(u=>u.distinction).map(u=>u.kto).join(", ")||"—")+'<div class="sign">Podpis wychowawcy</div>');
-  }
-  $("#wy-prf")?.remove();
-  const frame=document.createElement("iframe");
-  frame.id="wy-prf";frame.setAttribute("aria-hidden","true");frame.style.cssText="position:fixed;left:-200vw;top:0;width:210mm;height:297mm;border:0";
-  document.body.append(frame);
-  const doc=frame.contentDocument;
-  doc.open();doc.write('<!doctype html><html lang="pl"><head><meta charset="UTF-8"><title>'+esc(reportName(R))+'</title><style>'+style+'</style></head><body>'+html+'</body></html>');doc.close();
-  frame.contentWindow.addEventListener("afterprint",()=>frame.remove(),{once:true});
-  doc.fonts.ready.then(()=>{if(frame.isConnected){frame.contentWindow.focus();frame.contentWindow.print()}});
+let reportEngine;
+async function saveClassificationPDF(R,priv,button){
+  if(!reportEngine)reportEngine=loadScript("vendor/pdfmake.min.js").then(()=>loadScript("vendor/vfs_fonts.js")).catch(err=>{reportEngine=null;throw err});
+  await reportEngine;
+  if(!button.isConnected||!activeVault(vault))return;
+  const purple="#592795",ink="#292135";
+  const heading=(text,next=false)=>({text,fontSize:next?17:12,bold:true,color:purple,margin:[0,next?0:12,0,8],...(next?{pageBreak:"before"}:{})});
+  const table=(rows,widths)=>({
+    table:{headerRows:1,dontBreakRows:true,widths,body:rows.map((row,i)=>row.map(cell=>({
+      text:String(cell??"—"),bold:!i,color:i?ink:"#fff",fillColor:!i?purple:i%2?"#f5f1fb":"#ffffff",fontSize:8
+    })))},
+    layout:{hLineWidth:()=>0,vLineWidth:()=>0,paddingTop:()=>4,paddingBottom:()=>4,paddingLeft:()=>3,paddingRight:()=>3}
+  });
+  const chart=(name,rows,max)=>({stack:[heading(name),...rows.map(([k,n])=>({
+    columns:[{width:128,text:String(k),fontSize:8},{width:94,canvas:[
+      {type:"rect",x:0,y:2,w:91,h:6,color:"#eee7f5"},
+      {type:"rect",x:0,y:2,w:91*n/Math.max(1,max),h:6,color:"#8750cb"}
+    ]},{text:String(n),alignment:"right",bold:true}],margin:[0,0,0,5]
+  }))]});
+  const cards=R.tiles.map(([value,label])=>({stack:[{text:String(value),fontSize:14,bold:true,color:purple},{text:label,fontSize:8}],margin:[0,5,0,5],fillColor:"#f6f1fc"}));
+  while(cards.length%4)cards.push({text:""});
+  const body=[];
+  while(cards.length)body.push(cards.splice(0,4));
+  const content=[
+    {text:R.title,fontSize:18,bold:true,margin:[0,0,0,12]},
+    {table:{widths:["*","*","*","*"],body},layout:"noBorders"},
+    ...(R.gaps.count?[{text:"Wyniki wstępne · brakujące oceny: "+R.gaps.count+". "+R.gaps.likely.map(x=>x.name+" ("+x.count+")").join(", "),color:"#903900",margin:[0,10,0,0]}]:[]),
+    {columns:[chart("Klasyfikacja uczniów",R.status,R.n),chart("Średnie uczniów",R.bins,R.n)],columnGap:20},
+    {columns:[chart("Rozkład ocen",R.dist,Math.max(...R.dist.map(r=>r[1]))),chart("Zachowanie",R.conduct,R.n)],columnGap:20},
+    {text:R.note,margin:[0,12,0,7]}, {text:R.range.map(([k,v])=>k+" "+wyFmt(v)).join("   ·   ")},
+    {text:"Wyróżnienie wymaga średniej od 4,75, zachowania co najmniej bardzo dobrego i braku ocen niedostatecznych oraz NK. Wynik wymaga potwierdzenia.",margin:[0,8,0,0]},
+    heading("Przedmioty",true),table(R.subTable,["*",32,22,22,22,22,22,22,22,22]),
+    {text:"NK – nieklasyfikowanie, Zw. – zwolnienie. Średnia nie uwzględnia wpisów literowych.",margin:[0,10,0,0]}
+  ];
+  if(priv)content.push(heading("Uczniowie",true),table(R.roster,[14,"*",25,67,25,18,22,36,23,32,27]),
+    {text:"NK oznacza liczbę przedmiotów. W podsumowaniu klasy każdy uczeń jest liczony raz.",margin:[0,8,0,0]},
+    heading("Oceny niedostateczne, NK i braki",true),R.concerns.length>1?table(R.concerns,["*","*","*","*"]):{text:"Brak wpisów."},
+    heading("Kandydaci do wyróżnienia"),{text:R.pupils.filter(u=>u.distinction).map(u=>u.kto).join(", ")||"—"},
+    {text:"……………………………………\nPodpis wychowawcy",alignment:"right",margin:[0,42,0,0]});
+  const doc=pdfMake.createPdf({pageSize:"A4",pageMargins:[36,54,36,42],defaultStyle:{fontSize:9,color:ink},
+    header:{text:"ZSPM KATOWICE   /   "+(priv?"RAPORT WYCHOWAWCY":"RAPORT ZBIORCZY")+"   /   "+new Date().toLocaleDateString("pl-PL"),margin:[36,24],color:purple,bold:true,fontSize:9},
+    footer:(page,count)=>({text:page+" / "+count,alignment:"right",margin:[0,12,36,0],fontSize:8}),content});
+  const blob=await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(Error("PDF")),30000);
+    doc.getBlob(file=>{clearTimeout(timeout);resolve(file)});
+  });
+  if(!button.isConnected||!activeVault(vault))return;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=reportName(R)+(priv?"_raport":"_zbiorczy")+".pdf";
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function reportExport(R,priv){
+  return '<details class="panel reportDetails reportExport noprint"><summary>Eksportuj raport</summary><p class="note">'+(priv?'Pełna analiza klasy z nazwiskami, niezależnie od filtrów.':'Podsumowanie dla rodziców bez nazwisk.')+' Pobrane pliki nie są szyfrowane.</p><div class="classHead"><button id="classPDF" class="btn">PDF z wykresami</button>'+
+    '<button id="classWord" class="btn ghost">Word (.docx)</button>'+
+    '<button id="classExcel" class="btn ghost">Excel (.xlsx)</button></div><p id="exportStatus" role="status" class="note"></p>'+(priv?protocolForm(R):'')+'</details>';
 }
 const protocolFields=[["date","Data rady"],["teacher","Wychowawca"],["girls","Dziewczęta"],["boys","Chłopcy"],["leftG","Ubyło dziewcząt"],["leftB","Ubyło chłopców"],["newG","Przybyło dziewcząt"],["newB","Przybyło chłopców"],["attachment","Numer załącznika"],["number","Numer protokołu"],["group","Klasa"],["frequency","Frekwencja klasy (%)"]];
 function protocolForm(R){
   const values={group:R.K.klasa,...R.K.protocol};
   const subjects=R.K.subjects.map((name,i)=>R.pupils.some(u=>u.fail.includes(name)||u.nk.includes(name))?'<label>'+esc(name)+'<input maxlength="180" name="subject'+i+'" value="'+esc(values["subject"+i]||name)+'"></label>':"").join("");
-  return '<details class="panel reportDetails"><summary>Dokumenty Word · załącznik szkolny i raport</summary><form id="protocolForm"><p>Sprawdź dane oddziału. Wpisz 0, jeśli nikt nie ubył lub nie przybył. Puste pola możesz uzupełnić w Wordzie. Domyślna frekwencja to średnia uczniów ('+esc(R.tiles[5][0])+'). Możesz wpisać wartość z dziennika.</p><div class="protocolGrid">'+protocolFields.map(([key,label],i)=>'<label>'+label+'<input name="'+key+'" '+(i<2||i>=8?'type="text" maxlength="160"':'type="number" min="0" step="1"')+' value="'+esc(values[key]??(i===0?new Date().toLocaleDateString("pl-PL"):i===1?R.K.teacher||"":""))+'"></label>').join("")+'<label style="grid-column:1/-1">Uwagi o klasie<textarea name="remarks" rows="3" maxlength="4000">'+esc(values.remarks||"")+'</textarea></label></div>'+(subjects?'<details><summary>Pełne nazwy przedmiotów w załączniku szkolnym · NK i ndst.</summary><div class="protocolGrid">'+subjects+'</div></details>':'')+'<div class="classHead" style="margin-top:20px"><button type="submit" value="school" class="btn">Pobierz załącznik szkolny .docx</button><button type="submit" value="analysis" class="btn ghost">Pobierz raport analityczny .docx</button></div><p class="note" role="status" id="protocolStatus"></p></form></details>';
+  return '<details class="panel reportDetails"><summary>Załącznik szkolny do protokołu (.docx)</summary><form id="protocolForm"><p>Sprawdź dane oddziału. Wpisz 0, jeśli nikt nie ubył lub nie przybył. Puste pola możesz uzupełnić w Wordzie. Domyślna frekwencja to średnia uczniów ('+esc(R.tiles[5][0])+'). Możesz wpisać wartość z dziennika.</p><div class="protocolGrid">'+protocolFields.map(([key,label],i)=>'<label>'+label+'<input name="'+key+'" '+(i<2||i>=8?'type="text" maxlength="160"':'type="number" min="0" step="1"')+' value="'+esc(values[key]??(i===0?new Date().toLocaleDateString("pl-PL"):i===1?R.K.teacher||"":""))+'"></label>').join("")+'<label style="grid-column:1/-1">Uwagi o klasie<textarea name="remarks" rows="3" maxlength="4000">'+esc(values.remarks||"")+'</textarea></label></div>'+(subjects?'<details><summary>Pełne nazwy przedmiotów w załączniku szkolnym · NK i ndst.</summary><div class="protocolGrid">'+subjects+'</div></details>':'')+'<div class="classHead" style="margin-top:20px"><button type="submit" value="school" class="btn">Pobierz załącznik szkolny .docx</button></div><p class="note" role="status" id="protocolStatus"></p></form></details>';
 }
 function schoolProtocol(R,fields){
   const compact=R.pupils.reduce((n,u)=>n+u.kto.length*3+[...u.fail,...u.nk].join(", ").length,0)>1100;
@@ -1920,7 +1959,7 @@ function schoolProtocol(R,fields){
     (R.gaps.count?line("Wyniki wstępne. Brakujące oceny do sprawdzenia: "+R.gaps.count+".","left","i",120,19):"")+
     line("………………………………","right","k",compact?120:320)+line("podpis wychowawcy","right","bi");
 }
-function protocolWord(R,fields,school){
+function protocolWord(R,fields,school,aggregate=false){
   const C=XLSX.CFB,zip=C.utils.cfb_new(),ns="http://schemas.openxmlformats.org/";
   const put=(name,body)=>C.utils.cfb_add(zip,name,new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+body));
   put("[Content_Types].xml",'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
@@ -1930,7 +1969,8 @@ function protocolWord(R,fields,school){
   const moves=(label,a,b)=>p(label+" · razem "+(fields[a]&&fields[b]?+fields[a]+ +fields[b]:"……")+" · dziewczęta "+val(a)+" · chłopcy "+val(b));
   const names=(list,detail)=>list.map(u=>u.kto+(detail?" ("+u[detail].join(", ")+")":"")).join("; ")||"—";
   let body;
-  if(school)body=schoolProtocol(R,fields);
+  if(aggregate)body=p(R.title,true)+p("Raport zbiorczy",true)+reportStats(R,false).map(([k,v])=>p(k+" · "+v)).join("")+p(R.note)+p("Średnie przedmiotów",true)+R.subjects.map(sub=>p(sub.name+" · "+wyFmt(sub.avg))).join("");
+  else if(school)body=schoolProtocol(R,fields);
   else{
   body=p("Załącznik do protokołu rady pedagogicznej · ZSPM Katowice",true)+p(R.title,true)+p("Data rady "+val("date")+" · Wychowawca "+val("teacher"))+
     p("Stan oddziału "+R.n+" · dziewczęta "+val("girls")+" · chłopcy "+val("boys"))+moves("Przybyło","newG","newB")+moves("Ubyło","leftG","leftB");
@@ -1945,49 +1985,69 @@ function protocolWord(R,fields,school){
   }
   put("word/document.xml",'<w:document xmlns:w="'+ns+'wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="950" w:right="1050" w:bottom="950" w:left="1050"/></w:sectPr></w:body></w:document>');
   const link=document.createElement("a");
-  link.download=reportName(R)+(school?"_zalacznik_szkolny.docx":"_protokol.docx");
+  link.download=reportName(R)+(school?"_zalacznik_szkolny.docx":aggregate?"_zbiorczy.docx":"_raport.docx");
   link.href=URL.createObjectURL(new Blob([C.write(zip,{type:"array",fileType:"zip"})],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}));
   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
 function classSummary(K,preview,R=classificationReport(K)){
   const priv=!preview&&!WY.rodzice;
-  const actions=preview?"":'<div class="classHead noprint">'+(priv?'<button id="classWord" class="btn ghost" aria-controls="protocolForm">Word · załącznik szkolny</button>':'')+'<button id="classExcel" class="btn ghost">Excel</button><button id="classPrint" class="btn">Drukuj / PDF</button></div>';
   const privacy=preview?"":'<div class="noprint"><label><input id="classPrivacy" type="checkbox" '+(priv?'':'checked')+'> Widok dla rodziców · tylko podsumowanie klasy</label><p class="note" role="status" id="reportMessage">'+(priv?'Raport obejmuje całą klasę i zawiera nazwiska, niezależnie od filtrów. ':'Eksport zbiorczy bez nazwisk. ')+'Pliki PDF, Excel i Word nie są szyfrowane.</p></div>';
   const ranges=R.range.map(([k,v])=>esc(k)+" <b>"+wyFmt(v)+"</b>"+(priv?" · "+esc(R.pupils.filter(u=>u.avg===v).map(u=>u.kto).join(", ")):"")).join("<br>");
   const privateRows=priv?'<section class="panel"><h3>Oceny niedostateczne i nieklasyfikowanie</h3>'+(R.concerns.length>1?'<div class="reportScroll">'+reportTable(R.concerns)+'</div>':'Brak wpisów.')+'<h3 class="honor">Kandydaci do wyróżnienia</h3><p>'+esc(R.pupils.filter(u=>u.distinction).map(u=>u.kto+" ("+wyFmt(u.avg)+")").join(", ")||"—")+'</p><p class="note">Średnia od 4,75, zachowanie wzorowe lub bardzo dobre, bez jedynek i NK. Sprawdź braki przed zatwierdzeniem.</p></section>':"";
   const bars=R.subjects.slice().sort((a,b)=>(a.avg??9)-(b.avg??9)).map(p=>'<div class="classBar"><span>'+esc(p.name)+(p.counts[5]?' · ndst. '+p.counts[5]:'')+(p.nk?' · NK '+p.nk:'')+'</span><i><b style="width:'+100*p.avg/6+'%"></b></i><strong>'+wyFmt(p.avg)+'</strong></div>').join("");
-  const first='<div class="classReport"><div class="classHead"><h2>'+esc(R.title)+'</h2>'+actions+'</div>'+privacy+gapNotice(K,R.gaps,preview)+reportCards(R)+'<p class="note classificationNote">'+R.note+'</p>'+reportCharts(R)+'<div>'+ranges+'</div>'+privateRows+
+  const first='<div class="classReport"><div class="classHead"><h2>'+esc(R.title)+'</h2></div>'+privacy+gapNotice(K,R.gaps,preview)+reportCards(R)+'<p class="note classificationNote">'+R.note+'</p>'+reportCharts(R)+'<div>'+ranges+'</div>'+privateRows+
     '<section class="panel"><h3>Przedmioty</h3><p class="note">Średnie z dziennika lub obliczone z ocen liczbowych. NK i zwolnienia są liczone osobno.</p>'+bars+'<details class="reportDetails"><summary>Rozkład ocen według przedmiotu</summary>'+subjectBreakdown(R)+'<div class="reportScroll">'+reportTable(R.subTable)+'</div></details></section>';
   if(preview)return first+'</div>';
   return first+'<details class="panel reportDetails"><summary>Dane do sprawozdania</summary><div class="reportScroll">'+reportTable([["Wskaźnik","Wynik","Udział lub szczegóły"],...reportStats(R,priv).map(r=>[r[0],r[1],r[2]??""])])+'</div></details>'+
-    (priv?protocolForm(R)+'<details class="panel reportDetails"><summary>Pełna tabela ocen</summary><div class="reportScroll">'+reportTable(R.matrix,"matrix")+'</div></details>'+
+    (priv?'<details class="panel reportDetails"><summary>Pełna tabela ocen</summary><div class="reportScroll">'+reportTable(R.matrix,"matrix")+'</div></details>'+
     '<section class="panel"><h3>Uczniowie</h3><div class="classHead noprint"><input id="classSearch" type="search" placeholder="Nazwisko lub numer" aria-label="Szukaj ucznia"><select id="classFilter" aria-label="Filtr uczniów"><option value="">Wszyscy</option><option value="nk">Nieklasyfikowani</option><option value="missing">Brak ocen klasyfikacyjnych</option><option value="fail">Ocena niedostateczna</option><option value="low">Frekwencja poniżej 80%</option><option value="abs">Godziny nieusprawiedliwione</option><option value="high">Średnia od 4,75</option><option value="honor">Do wyróżnienia</option></select><select id="classSort" aria-label="Sortowanie uczniów"><option value="nr">Numer w dzienniku</option><option value="avg">Najwyższa średnia</option><option value="nk">Najwięcej NK</option><option value="fail">Najwięcej jedynek</option><option value="conduct">Zachowanie</option></select></div><div id="classRows"></div></section>':"")+'</div>';
 }
-function showClassification(){
-  if(!WY.dane?.klasyfikacja){
-    $("#wy-main").innerHTML='<section class="panel"><h2>Raport klasyfikacyjny</h2><p>Wybierz plik <strong>ZestawienieKlasyfikacja.xlsx</strong> i zatwierdź podgląd. Zobaczysz wykresy, listę brakujących ocen oraz osobne zestawienia nieklasyfikowań i ocen niedostatecznych.</p><p class="note">Po zapisaniu danych możesz wydrukować raport, zapisać PDF, pobrać arkusz Excel lub przygotować załącznik do protokołu w Wordzie.</p></section>'+wyUpload()+wySciaga();
+function showClassification(draft=null){
+  if(!draft&&!WY.dane?.klasyfikacja){
+    $("#wy-main").innerHTML='<section class="panel"><h2>Raport klasyfikacyjny</h2><p>Wybierz plik <strong>ZestawienieKlasyfikacja.xlsx</strong> z dziennika. Zobaczysz wykresy, listę brakujących ocen oraz osobne zestawienia nieklasyfikowań i ocen niedostatecznych.</p><p class="note">Na dole analizy wybierz „Eksportuj raport”, aby pobrać PDF, Word lub Excel.</p></section>'+wyUpload()+wySciaga();
     $("#wy-f").closest("details").open=true;
     wyBindUpload();
     return;
   }
-  const K=WY.dane.klasyfikacja,R=classificationReport(K),privateView=!WY.rodzice;
-  $("#wy-main").innerHTML=wyUpload()+classSummary(K,false,R)+wySciaga();
+  const K=(draft||WY.dane).klasyfikacja,R=classificationReport(K),privateView=!WY.rodzice;
+  const pending=draft?'<div class="panel noprint"><p id="draftInfo">Analiza wczytanego pliku. '+(WY.dane?.klasyfikacja?'Zapis zastąpi poprzednie zestawienie. ':'')+'Możesz pobrać raport bez zapisywania.</p><div class="classHead"><button id="wy-save" class="btn ghost">Zapisz na urządzeniu</button><button id="discardDraft" class="btn ghost">Odrzuć import</button></div></div>':'';
+  $("#wy-main").innerHTML=wyUpload()+wySciaga()+pending+classSummary(K,false,R)+reportExport(R,privateView);
+  $("#wy-f").closest("details").open=false;
   wyBindUpload();
-  const status=$("#reportMessage");
-  $("#classPrint").onclick=()=>printClassification(R,privateView);
-  $("#classExcel").onclick=async()=>{
-    try{await wyLibs(true);if(status.isConnected&&activeVault(vault))reportExcel(R,privateView)}
-    catch{status.textContent="Nie udało się przygotować arkusza."}
-  };
-  $("#classPrivacy").onchange=e=>{$("#wy-prf")?.remove();WY.rodzice=e.target.checked;showClassification()};
-  if(!privateView)return;
+  if(draft){
+    $("#discardDraft").onclick=()=>wyRender();
+    $("#wy-save").onclick=async function(){
+      this.disabled=true;
+      try{
+        const result=await wyApi({akcja:"zapiszKlase",dane:draft});
+        if(!result.ok)throw Error();
+        if(!this.isConnected)return;
+        WY.dane=draft;WY.zapisano=new Date().toISOString();wyRender();
+      }catch{if(this.isConnected){this.disabled=false;$("#draftInfo").textContent="Zapis nie powiódł się. Możesz nadal pobrać raport."}}
+    };
+  }
+  const status=$("#exportStatus");
+  function download(button,action){
+    button.onclick=async()=>{
+      button.disabled=true;status.textContent="Przygotowywanie pliku…";
+      try{
+        await action();
+        if(status.isConnected)status.textContent="Plik gotowy. Sprawdź pobrane pliki.";
+      }catch{status.textContent="Nie udało się przygotować pliku. Sprawdź połączenie i spróbuj ponownie."}
+      finally{button.disabled=false}
+    };
+  }
+  download($("#classPDF"),()=>saveClassificationPDF(R,privateView,$("#classPDF")));
+  download($("#classExcel"),async()=>{
+    await wyLibs(true);if(status.isConnected&&activeVault(vault))reportExcel(R,privateView);
+  });
   const form=$("#protocolForm");
-  if(form)$("#classWord").onclick=()=>{
-    const details=form.closest("details");
-    details.open=true;
-    details.querySelector("summary").focus({preventScroll:true});
-    details.scrollIntoView({block:"center"});
-  };
+  download($("#classWord"),async()=>{
+    await wyLibs(true);
+    if(status.isConnected&&activeVault(vault))protocolWord(R,form?Object.fromEntries(new FormData(form)):{},false,!privateView);
+  });
+  $("#classPrivacy").onchange=e=>{WY.rodzice=e.target.checked;showClassification(draft)};
+  if(!privateView)return;
   form.onsubmit=async e=>{
     e.preventDefault();
     const fields=Object.fromEntries(new FormData(form)),info=$("#protocolStatus"),buttons=form.querySelectorAll("button"),school=e.submitter?.value!=="analysis";
@@ -2003,6 +2063,7 @@ function showClassification(){
       await wyLibs(true);
       if(!form.isConnected||!activeVault(vault))return;
       protocolWord(R,fields,school);
+      if(draft){K.protocol=fields;info.textContent="Pobrano załącznik. Dane pozostają w podglądzie.";return}
       const next={...WY.dane,klasyfikacja:{...K,protocol:fields}};
       await wyApi({akcja:"zapiszKlase",dane:next});
       if(form.isConnected){K.protocol=fields;info.textContent="Przygotowano dokument i zapisano pola w zaszyfrowanych danych."}
@@ -2140,10 +2201,10 @@ function lockTeacher(){
 window.addEventListener("pagehide",()=>{
   if(memorySession){
     clearTeacherSession();
-    if(["wychowawca","kalendarz"].includes(curHash()))app().replaceChildren();
+    if(["wychowawca","kalendarz"].includes(curHash()))teacherOnlineView(curHash()==="kalendarz");
   }
 });
-window.addEventListener("pageshow",e=>{if(e.persisted)route(false)});
+window.addEventListener("pageshow",e=>{if(S.ready&&(e.persisted||!app()?.childElementCount))route(true)});
 function readTeacherSession(){return memorySession}
 function saveTeacherSession(session){
   memorySession=session;
@@ -2489,7 +2550,7 @@ function wyTabs(){var K=WY.konto||{},t=WY.tab||"analiza",it=[["analiza","Analiza
 
   return '<div class="tabs wytabs noprint">'+it.map(function(x){return '<button data-wyt="'+x[0]+'" class="'+(t===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>'}
 function hasReports(d){return d&&(d.oceny||d.frekwencja||d.uwagi||d.zagrozenia)}
-function wyRender(){
+function wyRender(draft=null){
   if(WY.tab==="analiza"&&WY.dane?.klasyfikacja&&!hasReports(WY.dane))WY.tab="klasyfikacja";
   WY.charts.forEach(function(c){try{c.destroy()}catch(e){}});WY.charts=[];
   var out=$("#wy-out");if(!out)return;
@@ -2498,7 +2559,7 @@ function wyRender(){
   const warning=gaps&&(gaps.count||gaps.review.length||gaps.empty.length)?'<button class="gapLink noprint" data-wyt="klasyfikacja">'+(gaps.count?'Brakujące oceny klasyfikacyjne: '+gaps.count:'Sprawdź puste przedmioty')+' · Zobacz zestawienie →</button>':"";
   out.innerHTML=warning+wyTabs()+'<div id="wy-main"></div>';
   $$("[data-wyt]").forEach(function(b){b.onclick=function(){WY.tab=b.dataset.wyt;wyRender()}});
-  var t=WY.tab||"analiza";if(t==="klasyfikacja")return showClassification();if(t==="narzedzia")return classTools();if(t==="listy")return wyListy();wyAnaliza();
+  var t=WY.tab||"analiza";if(t==="klasyfikacja")return showClassification(draft?.klasyfikacja?draft:null);if(t==="narzedzia")return classTools();if(t==="listy")return wyListy();wyAnaliza();
 }
 function wyUczniowie(){if(!WY.dane)return [];return (WY.dane.klasyfikacja?.students||wyStats(WY.dane).uczniowie).map(function(u){return {nr:u.nr,kto:u.kto}})}
 function wyId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -2830,7 +2891,7 @@ function wySciaga(){
 }
 function wyUpload(){
   return '<details class="panel wyup noprint" '+(WY.dane?'':'open')+'><summary><b>Wczytaj zestawienia z dziennika</b> <span class="note">— pliki .xlsx: klasyfikacja, rozkład ocen, frekwencja, przewidywane oceny niedostateczne, uwagi i pochwały</span></summary>'+
-   '<p class="note">Wybierz ZestawienieKlasyfikacja.xlsx lub inne raporty z dziennika. Po wyborze pliku zobaczysz podgląd. '+(wyLocalAvailable()?'Zapis w tej przeglądarce wymaga potwierdzenia.':'Odblokuj dane przed zapisem.')+'</p>'+
+   '<p class="note">Wybierz ZestawienieKlasyfikacja.xlsx lub inne raporty z dziennika. Po wczytaniu klasyfikacji zobaczysz analizę. Na dole wybierz „Eksportuj raport”. '+(wyLocalAvailable()?'Zapis w tej przeglądarce wymaga potwierdzenia.':'Odblokuj dane przed zapisem.')+'</p>'+
    '<input type="file" id="wy-f" multiple accept=".xlsx,.xls"><div id="wy-prev" aria-live="polite"></div></details>';
 }
 function wyAnaliza(){
@@ -3002,16 +3063,17 @@ function wyBindUpload(){
       res.forEach(function(r){var fb=r.p.frekwencjaBlad;delete r.p.frekwencjaBlad;var k=Object.keys(r.p).filter(function(x){return x!=="meta"});
         if(fb){opis.push('<li><b>'+esc(r.n)+'</b> — <span style="color:#a3301f">to zestawienie frekwencji zawiera tylko podsumowanie całego oddziału, bez listy uczniów. Wygeneruj je w dzienniku ponownie z podziałem na uczniów (w pliku musi być kolumna „Uczeń, nr w dzienniku”). Ten plik nie zostanie użyty.</span></li>');return}if(k.length){rozpoznano=true;nowe=wyMerge(nowe,r.p)}
         opis.push('<li><b>'+esc(r.n)+'</b> — '+(k.length?k.map(function(x){var v=r.p[x];return x==="klasyfikacja"?"klasyfikacja ("+v.students.length+" uczniów)":x==="oceny"?"rozkład ocen ("+Object.keys(v.uczniowie).length+" uczniów)":x==="frekwencja"?"frekwencja ("+Object.keys(v.uczniowie).length+" uczniów)":x==="zagrozenia"?"przewidywane oceny niedostateczne ("+Object.keys(v).length+" uczniów)":"uwagi i pochwały ("+v.length+")"}).join(", "):'<span style="color:#a3301f">nie rozpoznano zestawienia</span>')+'</li>')});
-      pv.innerHTML='<ul class="wyl">'+opis.join("")+'</ul>'+(rozpoznano?'<div class="toolbar" style="margin:var(--space-group) 0 0"><button class="btn" id="wy-save">'+(wyLocalAvailable()?"Zapisz lokalnie i pokaż analizę":"Odblokuj zapis")+'</button><span class="status" id="wy-sst"></span></div>':"");
+      pv.innerHTML='<ul class="wyl">'+opis.join("")+'</ul>'+(rozpoznano?'<div class="toolbar" style="margin:var(--space-group) 0 0"><button class="btn" id="wy-save-other">'+(wyLocalAvailable()?"Zapisz lokalnie i pokaż analizę":"Odblokuj zapis")+'</button><span class="status" id="wy-sst"></span></div>':"");
       if(!rozpoznano)return;
       const incoming=res.filter(r=>r.p.klasyfikacja);
       if(incoming.length>1){pv.textContent="Wybierz tylko jedno zestawienie klasyfikacji.";return}
       if(incoming.length){
-        pv.insertAdjacentHTML("beforeend",classSummary(nowe.klasyfikacja,true));
-        const old=WY.dane?.klasyfikacja;
-        if(old)pv.insertAdjacentHTML("afterbegin",'<p>Po zapisaniu nowa klasyfikacja zastąpi poprzednie zestawienie.</p>');
+        WY.tab="klasyfikacja";
+        wyRender(nowe);
+        $("#wy-main").scrollIntoView({block:"start"});
+        return;
       }
-      $("#wy-save").onclick=function(){var b=this;b.disabled=true;f.disabled=true;setStatus($("#wy-sst"),"Zapisywanie…");
+      $("#wy-save-other").onclick=function(){var b=this;b.disabled=true;f.disabled=true;setStatus($("#wy-sst"),"Zapisywanie…");
         wyApi({akcja:"zapiszKlase",dane:nowe}).then(function(r){
           if(!r.ok)throw Error("Błąd zapisu.");
           if(!pv.isConnected||token!==f.batch)return;WY.tab=incoming.length||!hasReports(nowe)?"klasyfikacja":"analiza";WY.dane=nowe;WY.zapisano=new Date().toISOString();wyRender();
@@ -3682,11 +3744,24 @@ function scrubAddress(){
   }catch{}
   return false;
 }
+// Restore the parent route before rendering, even when the frame loads before React.
+try{
+  if(parent!==window&&parent.location.origin===location.origin)
+    history.replaceState(null,"",location.pathname+location.search+parent.location.hash);
+}catch{}
+history.scrollRestoration="manual";
 scrubAddress();
 window.addEventListener("hashchange",scrubAddress,true);
 saveTeacherSession(null);
-applyAppearance();
-init();
+async function startDashboard(){
+  try{
+    applyAppearance();
+    await init();
+  }catch{
+    $("#root").innerHTML='<section class="wrap panel"><h1>Nie udało się otworzyć dashboardu</h1><p>Spróbuj ponownie. Zapisane dane klasy pozostają na urządzeniu.</p><a class="btn" target="_top" href="./index.html#start">Przejdź do strony głównej</a></section>';
+  }
+}
+startDashboard();
 })();
 </script>
 </body>
