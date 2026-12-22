@@ -1857,7 +1857,7 @@ function classificationReport(K){
     [sum("exc")??"—","Godziny uspraw."],[sum("unexc")??"—","Godziny nieuspraw."],[sum("late")??"—","Spóźnienia"],[gaps.count,"Brakujące oceny"],[absent??"—","Godziny opuszczone łącznie"]];
   const title=["Klasyfikacja",K.klasa,K.okres].filter(Boolean).join(" · ");
   const range=avgs.length?[["Najwyższa średnia",Math.max(...avgs)],["Najniższa średnia",Math.min(...avgs)]]:[];
-  const note="NK oznacza wpis o nieklasyfikowaniu. Uczeń z NK i jedynką jest w obu grupach. Puste pola i zwolnienia nie oznaczają NK.";
+  const note="Nieklasyfikowanie (NK) i oceny niedostateczne (1) są liczone niezależnie. Uczeń może występować w obu zestawieniach, jeśli dotyczą różnych przedmiotów. Brak wystawionej oceny oraz zwolnienie z przedmiotu nie są traktowane jako nieklasyfikowanie.";
   const subTable=[["Przedmiot","Śr.","6","5","4","3","2","1","NK","Zw."],...subjects.map(p=>[p.name,wyFmt(p.avg),...p.counts,p.nk,p.zw])];
   const concerns=[["Uczeń","Oceny niedostateczne","Nieklasyfikowanie","Braki do sprawdzenia"],...pupils.filter(u=>u.fail.length||u.nk.length||u.missing.length).map(u=>[u.nr+". "+u.kto,...[u.fail,u.nk,u.missing].map(a=>a.join(", ")||"—")])];
   const roster=[["Nr","Uczeń","Śr.","Zachowanie","Ndst.","NK","Braki","Frekw.","Usp.","Nieusp.","Spóźn."],...pupils.map(u=>[u.nr,u.kto,wyFmt(u.avg),u.conduct,u.fail.length,u.nk.length,u.missing.length,pct(u.attendance),u.exc??"—",u.unexc??"—",u.late??"—"])];
