@@ -1,5 +1,5 @@
 <!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pracownia ZSPM</title>
-<style>body{margin:0;overflow:hidden;background:radial-gradient(ellipse,#393798,#211c64);color:white;font:16px system-ui}body.clear{background:transparent}canvas{display:block;touch-action:pan-y}#flash{position:fixed;inset:0;background:white;pointer-events:none;opacity:0}#status{position:absolute;inset:45% 5% auto;text-align:center;pointer-events:none}</style>
+<style>body{margin:0;overflow:hidden;background:radial-gradient(ellipse,#393798,#211c64);color:white;font:16px system-ui}html:has(body.clear),body.clear{background:transparent!important;color-scheme:normal}canvas{display:block;touch-action:pan-y}#flash{position:fixed;inset:0;background:white;pointer-events:none;opacity:0}#status{position:absolute;inset:45% 5% auto;text-align:center;pointer-events:none}</style>
 <body><div id="status" role="status">Ładowanie makiety…</div><div id="flash"></div>
-<script type="module">import('./scene.js').catch(e=>{document.querySelector('#status').textContent='Nie można otworzyć modelu. Sprawdź WebGL i uruchom stronę przez HTTP.';console.error(e)})</script></body></html>
+<script type="module">import('./scene.js?meshy-v2').catch(e=>{document.querySelector('#status').textContent='Nie można otworzyć modelu. Sprawdź WebGL i uruchom stronę przez HTTP.';console.error(e)})</script></body></html>
