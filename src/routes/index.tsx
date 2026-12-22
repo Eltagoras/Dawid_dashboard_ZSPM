@@ -9,6 +9,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title },
+      { name: "referrer", content: "no-referrer" },
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
@@ -26,6 +27,18 @@ function Index() {
     const frame = frameRef.current;
     if (!frame) return;
 
+    const stripCredentials = () => {
+      const url = new URL(window.location.href);
+      const sensitive = /^(haslo|hasło|password|pass|access_token|refresh_token|token|apikey)$/i;
+      for (const key of Array.from(url.searchParams.keys())) {
+        if (sensitive.test(key)) url.searchParams.delete(key);
+      }
+      const fields = new URLSearchParams(url.hash.slice(1).replace("?", "&"));
+      if (Array.from(fields.keys()).some((key) => sensitive.test(key))) url.hash = "";
+      if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+    };
+    stripCredentials();
+
     const syncToParent = () => {
       const child = frame.contentWindow;
       if (!child || child.location.hash === window.location.hash) return;
@@ -37,6 +50,7 @@ function Index() {
     };
 
     const syncFromParent = () => {
+      stripCredentials();
       const child = frame.contentWindow;
       if (child && child.location.hash !== window.location.hash) {
         child.location.hash = window.location.hash;
@@ -63,7 +77,7 @@ function Index() {
     <main className="h-dvh w-full overflow-hidden">
       <iframe
         ref={frameRef}
-        src="/dashboard/index.html"
+        src="/dashboard/index.html?v=raporty-2026-1"
         title="Pracownia grafiki, reklamy i druku"
         className="block h-full w-full border-0"
       />

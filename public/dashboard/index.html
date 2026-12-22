@@ -2,6 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pracownia grafiki, reklamy i druku</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -596,10 +597,10 @@ html[data-theme="dark"]{--teacher-accent:#c9a9ee;--teacher-tint:#493658;--teache
 .school-logo,.zsband .zslogo .school-logo{
   display:block;width:clamp(72px,9vw,100px);height:auto;padding:0;
   background:transparent;border:0;border-radius:0;
-  filter:brightness(0) saturate(100%) invert(25%) sepia(24%) saturate(1400%) hue-rotate(230deg);
+  filter:none;
 }
-[data-theme="dark"] .school-logo{
-  filter:brightness(0) saturate(100%) invert(80%) sepia(38%) saturate(650%) hue-rotate(205deg);
+html[data-theme="dark"] .school-logo,html[data-theme="dark"] .zsband .zslogo .school-logo{
+  filter:brightness(0) invert(1);
 }
 .teacher-login-card .school-logo{margin-bottom:20px}
 .zsband{
@@ -642,8 +643,70 @@ html[data-theme="dark"]{--teacher-accent:#c9a9ee;--teacher-tint:#493658;--teache
 }
 @media(max-width:540px){.zsband{align-items:flex-start;flex-direction:column;gap:16px}}
 .hero-scene{width:100%;min-width:0;align-self:center}
-.hero-scene iframe{display:block;width:100%;height:auto;aspect-ratio:4/3;border:0;border-radius:20px}
-.hero-scene iframe:focus-visible{outline:2px solid #f4df35;outline-offset:3px}
+
+.vaultRestore{overflow-wrap:anywhere}.vaultRestore summary{cursor:pointer;font-weight:650}.vaultRestore input:not([hidden]){display:block;width:100%;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}.vaultRestore button{margin:8px 6px 6px 0}.vaultRestore p{line-height:1.55}.teacher-session{flex-wrap:wrap}
+.hero-scene svg{width:100%;display:block;overflow:visible}
+.localInfo{margin:0 0 32px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;color:var(--muted)}
+.localInfo summary{cursor:pointer;font-weight:600}
+#wy-prev .classReport{margin-bottom:0}
+#wy-prev .classPair .panel{box-shadow:none}
+#wy-prev{overflow-wrap:anywhere}
+#wy-main .wyup input[type=file]{padding:14px;border:1px dashed var(--teacher-accent);background:var(--paper);border-radius:14px}
+#wy-main .wyup input[type=file]::file-selector-button{color:var(--teacher-on-accent);background:var(--teacher-accent);cursor:pointer}
+.gapNotice,.gapLink,.gapFlag{--alert:#874200;color:var(--alert);background:color-mix(in srgb,var(--card) 90%,#ffb142);border:1px solid color-mix(in srgb,var(--alert) 40%,transparent);border-radius:16px;padding:20px;overflow-wrap:anywhere}
+html[data-theme="dark"] :is(.gapNotice,.gapLink,.gapFlag){--alert:#ffd18b}
+.classReport .gapNotice h3{color:inherit}
+.gapNotice summary,.gapLink{font:inherit;font-weight:650;cursor:pointer}
+.gapNotice details:not(:first-child){margin-top:22px}
+.gapNotice ul{margin:12px 0 20px;padding-left:22px}
+.gapNotice li{margin:6px 0}
+.gapLink{display:block;width:100%;margin-bottom:20px;text-align:left}
+.gapFlag{display:block;width:fit-content;margin-top:8px;padding:5px 10px;font-size:.93rem;border-radius:8px}
+@media print{.gapNotice,.gapFlag{color:black!important}}
+.classReport,.classPair,.classTiles{display:grid;gap:24px;min-width:0}
+.classReport{margin:38px 0;gap:36px;grid-template-columns:minmax(0,1fr)}
+.classPair{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.classTiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.classTiles>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;font-size:.92rem;color:var(--muted)}
+.classTiles strong{display:block;color:var(--teacher-accent);font-size:clamp(1.35rem,3vw,2rem);line-height:1.45}
+.classReport :is(h2,h3),.classPair h2{margin:0 0 14px;color:var(--ink)}
+.classHead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.classBar{display:grid;grid-template-columns:minmax(90px,1fr) 1fr 44px;align-items:center;gap:14px;margin:15px 0;font-size:.94rem;overflow-wrap:anywhere}
+.classBar i,.classBar b{display:block;height:10px;border-radius:6px;background:var(--line2)}
+.classBar b{background:linear-gradient(90deg,#8852df,#d054b8)}
+.classBar strong{text-align:right}
+.classPair label{display:grid;gap:8px;margin:22px 0}
+.classPair :is(input,textarea),.classHead :is(input,select){max-width:100%;min-width:0;color:var(--ink);background:var(--paper);font:inherit;border:1px solid var(--line);border-radius:12px;padding:12px}
+#classRows details,#giftResult details{padding:16px 0;border-bottom:1px solid var(--line)}
+#classRows summary,#giftResult summary{cursor:pointer;font-weight:600}
+#classRows details>div{display:flex;justify-content:space-between;gap:18px;padding:5px}
+.wytabs.tabs{display:flex;flex-wrap:wrap;max-width:100%;width:fit-content}
+@media(max-width:720px){.classTiles{grid-template-columns:repeat(2,minmax(0,1fr))}.classTiles>div{padding:12px}.classReport .panel{padding:16px}.classBar{gap:7px}.classPair.form{grid-template-columns:minmax(0,1fr)}}
+@media print{.classTiles>div,.classReport .panel,.classBar{break-inside:avoid}.classTiles strong{color:black}.classBar b{print-color-adjust:exact}}
+
+
+.reportScroll{overflow:auto;max-height:65vh;margin-top:18px;border:1px solid var(--line);border-radius:12px}
+.reportTable{width:100%;font-size:.92rem;text-align:left;border-spacing:0;color:var(--ink)}
+.reportTable :is(th,td){padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+.reportTable th{position:sticky;top:0;background:var(--teacher-tint);color:var(--ink);z-index:1}
+.reportTable.matrix :is(th,td):nth-child(2){position:sticky;left:0;background:var(--card);min-width:145px}
+.reportTable.matrix th:nth-child(2){z-index:2}
+.reportTable.matrix th{min-width:90px}
+.reportDetails summary{font-weight:700;cursor:pointer}
+.classReport .honor{margin-top:32px}
+.classReport>*{min-width:0}
+.classReport .classPair>section{min-width:0}
+.classReport .classificationNote{margin:0;border-left:3px solid var(--teacher-accent);padding-left:16px}
+.protocolGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:18px;margin:22px 0}
+.protocolGrid input{display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--ink);background:var(--paper);margin-top:6px}
+.gapFlag.nk{background:var(--teacher-tint);color:var(--ink);border-color:var(--teacher-accent)}
+@media(max-width:720px){.classReport .classHead :is(input,select){width:100%}.classReport .classHead{width:100%}.classReport .classHead h2{overflow-wrap:anywhere}}
+.markKey,.markKey span,.markStack{display:flex;align-items:center;gap:6px}
+.markKey{margin:18px 0;flex-wrap:wrap;gap:16px}
+.markKey i{width:12px;height:12px;border-radius:4px}
+.markStack{gap:1px;height:14px;overflow:hidden;border-radius:5px}
+.markStack i{height:100%}
+.markLine{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:center;margin:10px 0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1040,12 +1103,55 @@ function updateNav(){
  $("#foot").textContent=c.stopka;
  $("#banner").textContent=S.err?"Nie udało się połączyć z bazą materiałów.":"";
 }
+function penStudio(el){
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  el.innerHTML=`<svg viewBox="0 0 520 360" role="img" aria-label="Piórko rysujące i modelujące krzywe Béziera">
+    <defs>
+      <linearGradient id="penFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b091ff"/><stop offset=".48" stop-color="#803ae3"/><stop offset="1" stop-color="#ef49b6"/></linearGradient>
+      <pattern id="penGrid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#d8aeff" opacity=".19"/></pattern>
+      <radialGradient id="penGlow"><stop stop-color="#873ade" stop-opacity=".38"/><stop offset="1" stop-color="#873ade" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="520" height="360" fill="url(#penGlow)"/><rect width="520" height="360" fill="url(#penGrid)" rx="16"/>
+    <g fill="none" stroke="#ce9dff" opacity=".5"><path d="M26 48V26H48M472 334H494V312M26 312V334H48M472 26H494V48"/></g>
+    <path id="penShape" fill="url(#penFill)" stroke="#eacfff" stroke-width="2.5" pathLength="1"/>
+    <g id="penNodes"></g>
+    <g id="penNib" stroke="#24132e" stroke-width="2" stroke-linejoin="round"><path fill="#fff" d="M0 0L5 -32L26 -44L44 -26L32 -5Z"/><path d="M0 0L19 -19"/><circle fill="#9f55ff" cx="19" cy="-19" r="4"/><path fill="#df85ff" d="M22 -43L29 -50L50 -29L43 -22Z"/></g>
+  </svg>`;
+  const shape=el.querySelector("#penShape"),nib=el.querySelector("#penNib"),nodes=el.querySelector("#penNodes");
+  // Each anchor has two mirror handles. Interpolate the anchors and tangents together.
+  const shapes=[
+    [[250,57,79,0],[394,182,0,78],[250,305,-79,0],[106,182,0,-78]],
+    [[238,94,92,-36],[396,147,10,52],[280,295,-76,45],[117,233,-58,-103]],
+    [[250,137,73,-89],[399,165,0,65],[250,300,0,0],[101,165,0,-65]],
+    [[263,63,42,0],[401,188,0,42],[263,302,-42,0],[125,188,0,-42]]
+  ];
+  const start=performance.now();
+  function draw(now){
+    if(!el.isConnected)return;
+    const elapsed=Math.max(0,now-start);
+    const time=reduced.matches?1.95:elapsed/3400,step=Math.floor(time)%4,t=time%1;
+    const k=(1-Math.cos(Math.PI*Math.min(1,t*1.25)))/2;
+    const pts=shapes[step].map((p,i)=>p.map((v,j)=>v+(shapes[(step+1)%4][i][j]-v)*k));
+    let path="M"+pts[0].slice(0,2);
+    pts.forEach(([x,y,a,b],i)=>{const [u,v,c,d]=pts[(i+1)%4];path+=" C"+[x+a,y+b,u-c,v-d,u,v]});
+    shape.setAttribute("d",path+"Z");
+    const progress=reduced.matches?1:Math.min(1,elapsed/1800);
+    shape.style.strokeDasharray=progress+" 1";shape.style.fillOpacity=.84*progress;
+    nodes.innerHTML=pts.map(([x,y,a,b],i)=>`<g transform="translate(${x} ${y})" stroke="#f4dcff" stroke-width="1.5" fill="#ae56fa"><path d="M${-a} ${-b} L${a} ${b}"/><circle cx="${a}" cy="${b}" r="4"/><circle cx="${-a}" cy="${-b}" r="4"/><rect x="-5" y="-5" width="10" height="10" fill="#421665"/></g>`).join("");
+    const [x,y,a,b]=pts[0],pos=shape.getPointAtLength(shape.getTotalLength()*progress);
+    const reach=Math.max(0,Math.min(1,(elapsed-1800)/650));
+    nib.setAttribute("transform","translate("+(reduced.matches?x+a:pos.x+a*reach)+" "+(reduced.matches?y+b:pos.y+b*reach)+")");
+    if(!reduced.matches)requestAnimationFrame(draw);
+  }
+  draw(start);
+}
 function hero(on){
  var el=$("#hero");
  if(!on){el.innerHTML="";return}
  if(!$("#q")){
    el.innerHTML='<div><h1>'+esc(S.config.heroTytul)+'</h1><p>'+esc(S.config.heroOpis)+'</p><label class="search"><input id="q" aria-label="Szukaj przedmiotu lub materiału" type="search" placeholder="Szukaj przedmiotu lub materiału…"><span aria-hidden="true">⌕</span></label></div>'+
-     '<div class="hero-scene"><iframe src="'+esc(assetUrl("zspm-3d/index.html"))+'?transparent" title="Interaktywna pracownia grafiki ZSPM" width="800" height="600"></iframe></div>';
+     '<div class="hero-scene"></div>';
+   penStudio(el.querySelector(".hero-scene"));
  }
  $("#q").oninput=homeBody;
 }
@@ -1067,6 +1173,7 @@ function todayStr(off){var d=new Date();d.setDate(d.getDate()+(off||0));return d
 /* ================== ROUTER ================== */
 function route(scroll){
   clearInterval(ui.timer); ui.lock=false;
+  if(!["wychowawca","kalendarz"].includes(curHash())&&memorySession)lockTeacher();
   if(S.ready&&!KOGL.t&&S.config){KOGL.t=1;kalOglLoad(false)}
   if(scroll&&curHash()!=="kierunki") window.scrollTo(0,0);
   updateNav();
@@ -1080,9 +1187,7 @@ function route(scroll){
   if(h==="ustawienia") return settingsView();
   if(h==="kierunki"){hero(false);home();var section=$("#lista-kierunkow");if(section)section.scrollIntoView({block:"start"});return}
   if(h==="ogloszenia"){hero(false);app().innerHTML=crumb([["Tablica ogłoszeń"]])+board("Tablica ogłoszeń",oglFor(null,null),{where:true,add:true});wireAdd({});return}
-  if((h==="wychowawca"||h==="kalendarz")&&!isLocalAddress()&&S.mode==="local")return teacherOnlineView(h==="kalendarz");
-  if(h==="wychowawca") return wychowawcaView();
-  if(h==="kalendarz") return kalendarzView();
+  if(h==="wychowawca"||h==="kalendarz")return teacherOnlineView(h==="kalendarz");
   if(h.indexOf("k-")===0){var parts=h.slice(2).split("-"),k=kier(parts[0]); if(k){return (parts[1]&&+parts[1]>=1&&+parts[1]<=klasyOf(k).length)?klasaView(k,+parts[1]):kierunekView(k)}}
   if(h.indexOf("s-")===0){var p=przedmiot(h.slice(2)); if(p) return przedmiotView(p)}
   if(h.indexOf("m-")===0){var m=material(h.slice(2)); if(m) return materialView(m)}
@@ -1185,7 +1290,7 @@ function prDeszyfruj(z,k){
   return fetch(egzUrl("egzaminy/praktyka_klucz.json")+"?t="+Math.floor(Date.now()/60000)).then(function(r){if(!r.ok)throw new Error("Brak pliku z kryteriami.");return r.json()}).then(function(j){var e=j.z&&j.z[z.id];if(!e)throw new Error("Brak kryteriów dla tego zadania.");
     return crypto.subtle.importKey("raw",b64u8(k),"AES-GCM",false,["decrypt"]).then(function(key){return crypto.subtle.decrypt({name:"AES-GCM",iv:b64u8(e.i)},key,b64u8(e.c))})}).then(function(b){var f=JSON.parse(new TextDecoder().decode(b));PR.full[z.id]=f;return f});
 }
-function prPobierz(z,h){return fetch(S.config.egzaminUrl+"?akcja=praktyka&zid="+encodeURIComponent(z.id)+"&haslo="+encodeURIComponent(h)).then(function(r){return r.json()}).then(function(r){
+function prPobierz(z,h){return googlePost({akcja:"praktyka",zid:z.id,haslo:h,co:"odczyt"}).then(function(r){return r.json()}).then(function(r){
   if(!r.ok) throw new Error(r.blad||"Błąd");
   if(!r.karty||!r.k) throw new Error("Skrypt Google jest w starej wersji — wdróż wersję 9.");
   PR.lista=r.oceny;PR.karty=r.karty;return prDeszyfruj(z,r.k)})}
@@ -1232,7 +1337,7 @@ function prOcenaForm(z,prog){
     var body={akcja:"praktyka",haslo:SEC.h,zid:z.id,kwal:z.kwal,zadanie:z.nazwa,uczen:u,klasa:$("#pr-k").value.trim(),uwagi:$("#pr-uw").value.trim(),prog:prog,
       rezultaty:RZ.map(function(r,ri){var br=[];r.kryteria.forEach(function(c,ci){if(!$('[data-c="'+ri+'-'+ci+'"]').checked)br.push(c)});return {id:r.id,nazwa:r.nazwa,pkt:r.kryteria.length-br.length,max:r.kryteria.length,brak:br}})};
     var b=this;b.disabled=true;setStatus($("#pr-st"),"Zapisywanie…");
-    fetch(S.config.egzaminUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(r){
+    googlePost(body).then(function(r){return r.json()}).then(function(r){
       b.disabled=false;if(!r.ok)throw new Error(r.blad||"Błąd zapisu");
       /* wynik dla ucznia na tej stronie, tabele blokują się, a karta oceny zamyka się (hasło znika) */
       PR.zamk=true;$$("[data-pc]").forEach(function(i){i.disabled=true});$$("[data-px]").forEach(function(x){x.disabled=true});
@@ -1249,7 +1354,7 @@ function prLista(z,RZ,prog){
     return '<tr title="'+esc((o.rez||[]).filter(function(r){return r.brak&&r.brak.length}).map(function(r){return r.id+": "+r.brak.join("; ")}).join("\n")+(o.uwagi?"\nUwagi: "+o.uwagi:""))+'"><td>'+esc(new Date(o.data).toLocaleDateString("pl-PL"))+'</td><td><b>'+esc(o.uczen)+'</b></td><td>'+esc(o.klasa)+'</td>'+RZ.map(function(r){var x=rm[r.id];return '<td class="mono">'+(x?x.pkt+"/"+x.max:"—")+'</td>'}).join("")+'<td class="'+(ok?"okc":"bad")+'"><b>'+wyFmt(o.procent,1)+'%</b> '+esc(o.wynik)+'</td><td><button class="btn ghost sm" data-prdel="'+esc(o.id)+'">usuń</button></td></tr>'}).join("")+'</tbody></table></div><p class="note">Najedź na wiersz, aby zobaczyć niespełnione kryteria i uwagi.</p>';
   $$("[data-prdel]").forEach(function(b){b.onclick=function(){
     if(!b.dataset.ok){b.dataset.ok=1;b.textContent="na pewno?";b.classList.add("danger");return}
-    b.disabled=true;fetch(S.config.egzaminUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({akcja:"praktykaUsun",haslo:SEC.h,id:b.dataset.prdel})}).then(function(r){return r.json()}).then(function(){prOdswiez(z,prog)}).catch(function(){b.disabled=false})}});
+    b.disabled=true;googlePost({akcja:"praktykaUsun",haslo:SEC.h,id:b.dataset.prdel}).then(function(r){return r.json()}).then(function(){prOdswiez(z,prog)}).catch(function(){b.disabled=false})}});
 }
 /* --- panel wyników części praktycznej --- */
 function prWynikiView(){
@@ -1257,7 +1362,7 @@ function prWynikiView(){
   app().innerHTML=crumb([["Egzaminy","egzaminy"],["Praktyka","praktyka"],["Wyniki"]])+'<h1 style="margin:0 0 6px">Wyniki części praktycznej</h1><p class="note" style="margin:0 0 16px">Wszystkie ocenione prace z części praktycznej zapisane w arkuszu Google. Strona tylko dla nauczyciela.</p>'+
    (S.config.egzaminUrl?'<div class="toolbar wtool noprint"><input type="password" id="pw-h" placeholder="Hasło nauczyciela" autocomplete="off" style="max-width:260px"><button class="btn" id="pw-go">Pokaż wyniki</button><span class="status" id="pw-st"></span></div>'+secBar("pw-sec","Wyniki otwarte").replace('class="secbar','style="display:none" class="secbar')+'<div id="pw-out"></div>':'<div class="empty">Moduł nie jest połączony z arkuszem Google.</div>');
   var go=$("#pw-go");if(!go)return;
-  function load(h){setStatus($("#pw-st"),"Wczytywanie…");return Promise.all([prLoad(),fetch(S.config.egzaminUrl+"?akcja=praktyka&haslo="+encodeURIComponent(h)).then(function(r){return r.json()})]).then(function(x){var r=x[1];
+  function load(h){setStatus($("#pw-st"),"Wczytywanie…");return Promise.all([prLoad(),googlePost({akcja:"praktyka",haslo:h,co:"odczyt"}).then(function(r){return r.json()})]).then(function(x){var r=x[1];
     if(!r.ok)throw new Error(r.blad||"Błąd");if(!r.karty)throw new Error("Skrypt Google jest w starej wersji — wdróż wersję 9.");
     D={oceny:r.oceny,karty:r.karty,zad:x[0].zadania};setStatus($("#pw-st"),"",true);secSet(h,function(){if(curHash()==="praktyka-wyniki")prWynikiView()});
     $(".wtool").style.display="none";var sb=$("#pw-sec");sb.style.display="";sb.querySelector("button").onclick=function(){secClear();prWynikiView()};render()})}
@@ -1276,7 +1381,7 @@ function prWynikiView(){
      '';
     $("#pw-z").onchange=function(){F.z=this.value;render()};$("#pw-k").onchange=function(){F.k=this.value;render()};$("#pw-pr").onclick=function(){$$(".pwr").forEach(function(d){d.open=true});window.print()};
     var del=function(b,body){if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Na pewno?";b.classList.add("danger");return}b.disabled=true;body.akcja="praktykaUsun";body.haslo=SEC.h;
-      fetch(S.config.egzaminUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(){return load(SEC.h)}).catch(function(){b.disabled=false})};
+      googlePost(body).then(function(r){return r.json()}).then(function(){return load(SEC.h)}).catch(function(){b.disabled=false})};
     $$("[data-pwd]").forEach(function(b){b.onclick=function(){del(b,{id:b.dataset.pwd})}});
   }
 }
@@ -1407,7 +1512,7 @@ function egzSend(e,st,auto){
   st.wyslano=Date.now();egzSave(e.id,st);
   app().innerHTML='<div class="empty">'+(auto?"Czas minął. ":"")+'Wysyłanie odpowiedzi…</div>';
   var body={egzamin:e.id,imie:st.imie,nazwisko:st.nazwisko,klasa:st.klasa,start:st.start,koniec:Math.min(Date.now(),st.koniec),odp:st.pytania.map(function(q){return {id:q.id,w:q.w>=0?q.map[q.w]:-1}})};
-  fetch(S.config.egzaminUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
+  googlePost(body)
    .then(function(r){return r.json()}).then(function(r){
      if(!r||!r.ok) throw new Error(r&&r.blad||"Serwer nie przyjął odpowiedzi.");
      st.wynik=r;egzSave(e.id,st);ui.lock=false;egzResult(e,st);
@@ -1471,7 +1576,7 @@ function wynikiView(){
     ab.onclick=function(){
       if(!ab.dataset.ok){ab.dataset.ok="1";ab.classList.add("danger");ab.textContent="Na pewno usunąć "+l.length+" "+odm(l.length,"pracę","prace","prac")+"? Tego nie da się cofnąć — kliknij ponownie";setTimeout(function(){if(ab.isConnected&&ab.dataset.ok&&!ab.disabled)render()},6000);return}
       ab.disabled=true;setStatus($("#w-st"),"Usuwanie…");
-      fetch(S.config.egzaminUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({akcja:"usunWszystkie",haslo:SEC.h,egzamin:f})}).then(function(r){return r.json()}).then(function(r){
+      googlePost({akcja:"usunWszystkie",haslo:SEC.h,egzamin:f}).then(function(r){return r.json()}).then(function(r){
         if(!r.ok) throw new Error(r.blad||"Nie udało się usunąć.");
         data=data.filter(function(p){return f&&p.egzamin!==f});setStatus($("#w-st"),"Usunięto: "+r.usunieto+". Zostało: "+data.length,true);
         fillF();
@@ -1489,7 +1594,7 @@ function wynikiView(){
       var st=b.nextElementSibling;
       if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Na pewno usunąć? Kliknij ponownie";b.classList.add("danger");setTimeout(function(){if(b.isConnected&&!b.disabled){delete b.dataset.ok;b.textContent="Usuń tę pracę";b.classList.remove("danger")}},5000);return}
       b.disabled=true;setStatus(st,"Usuwanie…");
-      fetch(S.config.egzaminUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({akcja:"usun",haslo:SEC.h,id:b.dataset.del})}).then(function(r){return r.json()}).then(function(r){
+      googlePost({akcja:"usun",haslo:SEC.h,id:b.dataset.del}).then(function(r){return r.json()}).then(function(r){
         if(!r.ok) throw new Error(r.blad||"Nie udało się usunąć.");
         data=data.filter(function(x){return x.id!==b.dataset.del});setStatus($("#w-st"),"Usunięto pracę. Zostało: "+data.length,true);render();
       }).catch(function(err){b.disabled=false;delete b.dataset.ok;b.textContent="Usuń tę pracę";b.classList.remove("danger");setStatus(st,/egzamin|imienia/i.test(err.message||"")?"Skrypt Google jest w starej wersji — zaktualizuj go (instrukcja wyżej na tej stronie).":(err.message||"Błąd"),false);if(/egzamin|imienia/i.test(err.message||""))$("#w-old").innerHTML='<div class="banner" style="display:block;margin-bottom:14px"><b>Skrypt Google działa jeszcze w starej wersji</b>, dlatego usuwanie nie działa. W arkuszu wejdź w Rozszerzenia → Apps Script, wklej nowy kod (plik Kod_egzaminy.gs), wpisz swoje hasło w linii HASLO, zapisz, a potem Wdróż → Zarządzaj wdrożeniami → ołówek → Wersja: <b>Nowa wersja</b> → Wdróż.</div>'});
@@ -1500,7 +1605,7 @@ function wynikiView(){
   $("#w-f").onchange=render;
   go.onclick=function(){
     var h=$("#w-h").value||SEC.h;if(!h)return setStatus($("#w-st"),"Wpisz hasło.",false);$("#w-h").value="";setStatus($("#w-st"),"Wczytywanie…");
-    fetch(S.config.egzaminUrl+"?akcja=wyniki&haslo="+encodeURIComponent(h)).then(function(r){return r.json()}).then(function(r){
+    googlePost({akcja:"wyniki",haslo:h}).then(function(r){return r.json()}).then(function(r){
       if(!r.ok) throw new Error(r.blad||"Błąd");
       secSet(h,function(){if(location.hash==="#wyniki")route()});$("#w-h").placeholder="Hasło przyjęte – odświeżenie wymaga ponownego wpisania";
       data=r.prace||[];setStatus($("#w-st"),data.length+" prac",true);
@@ -1530,6 +1635,321 @@ function wyNazwa(s){return String(s||"").replace(/\s*\([^()]*\)\s*$/,"").trim()}
 function wyRows(ws){return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""})}
 function wyMeta(wb){var m={};var ws=wb.Sheets["Opis parametrów"];if(!ws)return m;wyRows(ws).forEach(function(r){var t=String(r[0]||"");var x;
   if(x=t.match(/^(?:Okres klasyfikacyjny|Okres):\s*(.*?);?$/))m.okres=x[1];if(x=t.match(/^Dziennik(?:i)?:\s*(.*?);?$/))m.klasa=x[1];if(x=t.match(/^Badany okres:\s*(.*?);?$/))m.zakres=x[1];if(x=t.match(/^Rok szkolny:\s*(.*?);?$/))m.rok=x[1]});return m}
+
+function readClassification(wb){
+  const sheet=wb.Sheets["Okres klasyfikacyjny"];
+  if(!sheet)return;
+  const rows=wyRows(sheet), start=rows.findIndex(r=>r.some(x=>/^Nazwa przedmiotu/i.test(String(x).trim())));
+  const head=rows[start]||[], subjects=rows[start+1]||[], hours=rows[start+2]||[];
+  const idx=re=>head.findIndex(x=>re.test(String(x).trim()));
+  const first=idx(/^Nazwa przedmiotu/i),end=idx(/^Liczba ocen/i),avg=idx(/^Średnia ocen$/i),attendance=idx(/^Frekwencja/i);
+  const conduct=idx(/^Zachowanie/i),late=idx(/spóźnie/i),exc=hours.findIndex(x=>/^uspr/i.test(x)),unexc=hours.findIndex(x=>/^nieuspr/i.test(x));
+  if(first<2||end<=first||avg<0||attendance<0)throw Error("Niepełny nagłówek klasyfikacji. Wybierz oryginalny eksport z dziennika.");
+  const pupils=rows.slice(start+3).filter(r=>/^\d+$/.test(String(r[0]).trim())&&String(r[1]||"").trim());
+  if(!pupils.length)throw Error("W arkuszu klasyfikacji brakuje wierszy uczniów.");
+  if(new Set(pupils.map(r=>+r[0])).size!==pupils.length)throw Error("Powtórzone numery uczniów. Sprawdź eksport klasy.");
+  const columns=[],emptySubjects=[],exempt=[];
+  // sheet_to_json starts at the top left of !ref, which may be B2 rather than A1.
+  const origin=XLSX.utils.decode_range(sheet["!ref"]).s;
+  const rowNumbers=new Map(rows.map((r,j)=>[r,origin.r+j]));
+  function excluded(r,i){
+    const address=XLSX.utils.encode_cell({r:rowNumbers.get(r),c:origin.c+i});
+    const color=sheet[address]?.s?.fgColor?.rgb;
+    return /^(?:FF)?(?:B7B6B6|D7E0E8)$/i.test(color||"");
+  }
+  for(let i=first;i<end;i++){
+    const name=String(subjects[i]||"").trim();
+    if(!name)continue;
+    const skip=pupils.filter(r=>!String(r[i]||"").trim()&&excluded(r,i)).map(r=>+r[0]);
+    if(pupils.some(r=>String(r[i]||"").trim())){
+      columns.push(i);exempt.push(skip);
+    }else if(skip.length<pupils.length)emptySubjects.push(name);
+  }
+  const extra=wb.Sheets["Dodatkowe informacje 1"], info=extra?wyRows(extra):[], labels=info[1]||[];
+  const means=rows.find(r=>/^Średnia przedmiotu/i.test(String(r[0]).trim()));
+  const teacherIndex=labels.findIndex(v=>/^Wychowawca$/i.test(v));
+  const teacher=teacherIndex<0?"":String(labels.slice(teacherIndex+1,teacherIndex+6).find(x=>String(x).trim())||"").replace(/\s*\[[^\]]+\]/g,"");
+  const classIndex=labels.findIndex(v=>/^Oddział$/i.test(v));
+  const period=String(info[0]?.[0]||"").replace(/^Dodatkowe informacje dla /i,"").replace(/^(\d+) semestru/,"Semestr $1");
+  return {klasa:classIndex<0?"":String(labels[classIndex+1]||"").toUpperCase(),okres:period,
+    teacher,subjectAverages:columns.map(i=>wyNum(means?.[i])),emptySubjects,exempt,subjects:columns.map(i=>subjects[i]),students:pupils.map(r=>({
+      nr:+r[0],kto:String(r[1]).trim(),conduct:r[conduct]||"—",avg:wyNum(r[avg]),attendance:wyNum(r[attendance]),
+      exc:wyNum(r[exc]),unexc:wyNum(r[unexc]),late:wyNum(r[late]),grades:columns.map(i=>String(r[i]||"").trim())
+    }))};
+}
+function gradeGaps(K){
+  const byStudent=new Map(),likely=[],review=[];
+  K.subjects.forEach((name,i)=>{
+    const applicable=K.students.filter(u=>!K.exempt?.[i]?.includes(u.nr));
+    const missing=applicable.filter(u=>!String(u.grades[i]??"").trim());
+    if(!missing.length)return;
+    const item={name,count:missing.length,total:applicable.length};
+    // A sparse column may represent a group rather than the whole class.
+    if(/^(religia|etyka|edukacja zdrowotna|wychowanie do życia|wdż)/i.test(name.trim())||missing.length*2>applicable.length){review.push(item);return}
+    likely.push(item);
+    for(const u of missing){
+      if(!byStudent.has(u.nr))byStudent.set(u.nr,[]);
+      byStudent.get(u.nr).push(name);
+    }
+  });
+  return {likely,review,byStudent,empty:K.emptySubjects||[],count:likely.reduce((sum,v)=>sum+v.count,0)};
+}
+function gapNotice(K,g,preview){
+  const list=a=>a.map(v=>'<li>'+esc(v.name)+' <strong>'+v.count+' z '+v.total+'</strong></li>').join("");
+  const other=g.review.length+g.empty.length;
+  if(!g.count&&!other&&K.exempt)return "";
+  return '<aside class="gapNotice" role="status">'+
+    (g.count?'<h3>Brak ocen klasyfikacyjnych</h3><b>Puste pola: '+g.count+' · Uczniowie: '+g.byStudent.size+'</b><ul>'+list(g.likely)+'</ul>'+
+      (!preview&&!WY.rodzice?'<button class="btn ghost noprint" id="showMissing">Pokaż uczniów z brakami</button>':''):'')+
+    (other?'<details><summary>Przedmioty do sprawdzenia ('+other+')</summary><p>To zajęcia opcjonalne, przedmioty z przewagą pustych pól lub zajęcia bez wpisów w tym okresie. Nie wliczamy ich do braków.</p>'+
+      (g.review.length?'<ul>'+list(g.review)+'</ul>':'')+
+      (g.empty.length?'<p><b>Bez żadnego wpisu</b></p><ul>'+g.empty.map(v=>'<li>'+esc(v)+'</li>').join("")+'</ul>':'')+'</details>':'')+
+    (!K.exempt?'<p>Wczytaj oryginalny Excel ponownie, aby uwzględnić kolory pól i całkowicie puste przedmioty.</p>':'')+'</aside>';
+}
+// A single set of totals for preview, teacher view and all local exports.
+function gradeType(value){
+  const v=String(value??"").toLowerCase().replace(/[\s.]/g,"");
+  if(!v)return "";
+  if(/^[1-6][+−-]?$/.test(v))return Number(v[0]);
+  if(/^(?:n|nk|nkl|n\/k|nieklas.*)$/.test(v))return "NK";
+  if(/^(?:z|zw|zwoln.*)$/.test(v))return "ZW";
+  return "inne";
+}
+function classificationReport(K){
+  const gaps=gradeGaps(K);
+  const mean=arr=>arr.length?arr.reduce((s,n)=>s+n,0)/arr.length:null;
+  const subjects=K.subjects.map(name=>({name,counts:[0,0,0,0,0,0],marks:[],nk:0,zw:0}));
+  const pupils=K.students.map(u=>{
+    const fail=[],nk=[],marks=[];
+    u.grades.forEach((v,i)=>{
+      const x=gradeType(v),p=subjects[i];
+      if(!p)return;
+      if(x==="NK"){nk.push(p.name);p.nk++}
+      if(x==="ZW")p.zw++;
+      if(typeof x==="number"){
+        p.marks.push(x);p.counts[6-x]++;
+        if(x===1)fail.push(p.name);
+        if(!/^(religia|etyka)$/i.test(p.name.trim()))marks.push(x);
+      }
+    });
+    const avg=u.avg??mean(marks);
+    const distinction=avg>=4.75&&/^(wzorowe|bardzo dobre)$/i.test(u.conduct.trim())&&!fail.length&&!nk.length;
+    return {...u,avg,distinction,fail,nk,missing:gaps.byStudent.get(u.nr)||[]};
+  });
+  const n=pupils.length,count=test=>pupils.filter(test).length;
+  const nk=count(u=>u.nk.length),fail=count(u=>u.fail.length);
+  const status=[["Klasyfikowani bez ndst.",count(u=>!u.nk.length&&!u.fail.length)],["Jedna ocena ndst.",count(u=>u.fail.length===1)],["Dwie oceny ndst.",count(u=>u.fail.length===2)],["Trzy lub więcej ndst.",count(u=>u.fail.length>=3)],["Nieklasyfikowani",nk]];
+  const vals=k=>pupils.map(u=>u[k]).filter(Number.isFinite);
+  const sum=k=>vals(k).length?vals(k).reduce((a,b)=>a+b,0):null;
+  const avgs=vals("avg"), rounded=avgs.map(x=>Math.round(x*100));
+  const bins=[["Poniżej 3,00",0,300],["3,00 – 3,49",300,350],["3,50 – 4,00",350,401],["4,01 – 4,74",401,475],["Od 4,75",475,Infinity]].map(([label,a,b])=>[label,rounded.filter(v=>v>=a&&v<b).length]);
+  if(avgs.length<n)bins.push(["Bez średniej",n-avgs.length]);
+  const conduct=[...new Set(["wzorowe","bardzo dobre","dobre","poprawne","nieodpowiednie","naganne",...pupils.map(u=>u.conduct.trim().toLowerCase())])].map(k=>[k,count(u=>u.conduct.trim().toLowerCase()===k)]);
+  subjects.forEach((p,i)=>{p.avg=K.subjectAverages?.[i]??mean(p.marks)});
+  const dist=[6,5,4,3,2,1].map((x,i)=>["Ocena "+x,subjects.reduce((s,p)=>s+p.counts[i],0)]);
+  const pct=x=>x==null?"—":wyFmt(x)+"%";
+  const tiles=[[n,"Uczniowie"],[n-nk,"Klasyfikowani"],[nk,"Nieklasyfikowani"],[fail,"Uczniowie z jedynką"],
+    [wyFmt(mean(avgs)),"Średnia klasy"],[pct(mean(vals("attendance"))),"Średnia frekwencja"],[count(u=>u.distinction),"Do wyróżnienia"],[count(u=>u.attendance!=null&&u.attendance<80),"Frekwencja poniżej 80%"],
+    [sum("exc")??"—","Godziny uspraw."],[sum("unexc")??"—","Godziny nieuspraw."],[sum("late")??"—","Spóźnienia"],[gaps.count,"Brakujące oceny"]];
+  const title=["Klasyfikacja",K.klasa,K.okres].filter(Boolean).join(" · ");
+  const range=avgs.length?[["Najwyższa średnia",Math.max(...avgs)],["Najniższa średnia",Math.min(...avgs)]]:[];
+  const note="NK oznacza wpis o nieklasyfikowaniu. Uczeń z NK i jedynką jest w obu grupach. Puste pola i zwolnienia nie oznaczają NK.";
+  const subTable=[["Przedmiot","Śr.","6","5","4","3","2","1","NK","Zw."],...subjects.map(p=>[p.name,wyFmt(p.avg),...p.counts,p.nk,p.zw])];
+  const concerns=[["Uczeń","Oceny niedostateczne","Nieklasyfikowanie","Braki do sprawdzenia"],...pupils.filter(u=>u.fail.length||u.nk.length||u.missing.length).map(u=>[u.nr+". "+u.kto,...[u.fail,u.nk,u.missing].map(a=>a.join(", ")||"—")])];
+  const roster=[["Nr","Uczeń","Śr.","Zachowanie","Ndst.","NK","Braki","Frekw.","Usp.","Nieusp.","Spóźn."],...pupils.map(u=>[u.nr,u.kto,wyFmt(u.avg),u.conduct,u.fail.length,u.nk.length,u.missing.length,pct(u.attendance),u.exc??"—",u.unexc??"—",u.late??"—"])];
+  const matrix=[["Nr","Uczeń",...K.subjects,"Śr.","Zachowanie"],...pupils.map(u=>[u.nr,u.kto,...u.grades.map((v,i)=>K.exempt?.[i]?.includes(u.nr)?"—":v),u.avg==null?"":+u.avg.toFixed(2),u.conduct])];
+  return {K,n,title,pupils,subjects,status,tiles,bins,dist,conduct,range,note,subTable,concerns,roster,matrix,gaps};
+}
+function reportTable(rows,cls=""){
+  const row=(values,tag)=>'<tr>'+values.map(v=>'<'+tag+'>'+esc(v)+'</'+tag+'>').join("")+'</tr>';
+  return '<table class="reportTable '+cls+'"><thead>'+row(rows[0],"th")+'</thead><tbody>'+rows.slice(1).map(r=>row(r,"td")).join("")+'</tbody></table>';
+}
+function subjectBreakdown(R){
+  const colors=["#258065","#5376c3","#8752bd","#b17ed5","#d08822","#bf384f","#562277","#918d9d"];
+  const keys=R.subTable[0].slice(2);
+  const stack=counts=>'<div class="markStack" role="img" aria-label="'+keys.map((k,i)=>k+' – '+counts[i]).join(', ')+'">'+counts.map((n,i)=>n?'<i style="flex:'+n+';background:'+colors[i]+'" title="'+keys[i]+' · '+n+'"></i>':'').join("")+'</div>';
+  const labels=keys.map((k,i)=>'<span><i style="background:'+colors[i]+'"></i>'+k+'</span>').join("");
+  return '<div class="markKey">'+labels+'</div>'+R.subjects.map(p=>'<div class="markLine"><span>'+esc(p.name)+'</span>'+stack([...p.counts,p.nk,p.zw])+'</div>').join("");
+}
+function reportChart(label,entries,total){
+  return '<section class="panel"><h3>'+esc(label)+'</h3>'+entries.map(([key,n])=>'<div class="classBar"><span>'+esc(key)+'</span><i><b style="width:'+100*n/Math.max(1,total)+'%"></b></i><strong>'+n+'</strong></div>').join("")+'</section>';
+}
+function reportCharts(R){
+  return '<div class="classPair">'+reportChart("Klasyfikacja uczniów",R.status,R.n)+reportChart("Średnie uczniów",R.bins,R.n)+'</div><div class="classPair">'+reportChart("Rozkład ocen",R.dist,Math.max(...R.dist.map(r=>r[1])))+reportChart("Zachowanie",R.conduct,R.n)+'</div>';
+}
+function reportStats(R,privateView){
+  const names=test=>privateView?R.pupils.filter(test).map(u=>u.kto).join(", "):"";
+  return [...R.tiles.map(([v,k])=>[k,v]),...R.status.map(([k,v])=>[k,v,wyFmt(100*v/R.n,1)+"%"]),...R.bins,
+    ...R.range.map(([k,v])=>[k,wyFmt(v),names(u=>u.avg===v)]),...R.conduct.map(([k,v])=>["Zachowanie · "+k,v,names(u=>u.conduct.trim().toLowerCase()===k)]),
+    ["Kandydaci do wyróżnienia",R.pupils.filter(u=>u.distinction).length,names(u=>u.distinction)]];
+}
+function reportCards(R){
+  return '<div class="classTiles">'+R.tiles.map(([v,label])=>'<div><strong>'+esc(v)+'</strong>'+esc(label)+'</div>').join("")+'</div>';
+}
+function reportName(R){return "Klasyfikacja_"+[R.K.klasa,R.K.okres].filter(Boolean).join("_").replace(/[^\p{L}\d_-]+/gu,"_")}
+function reportExcel(R,privateView){
+  const book=XLSX.utils.book_new();
+  function add(name,rows,cols){
+    // SheetJS encodes strings as text and never receives formula objects from the workbook.
+    const sheet=XLSX.utils.aoa_to_sheet(rows.map(r=>r.map(v=>typeof v==="number"?v:String(v??""))));
+    sheet["!cols"]=rows[0].map((v,i)=>({wch:cols[i]||16}));
+    if(name!=="Sprawozdanie")sheet["!autofilter"]={ref:sheet["!ref"]};
+    XLSX.utils.book_append_sheet(book,sheet,name);
+  }
+  add("Sprawozdanie",[[R.title,"Wartość","Udział lub szczegóły"],...reportStats(R,privateView),[],[R.note],...R.gaps.likely.map(x=>["Brak · "+x.name,x.count])],[52,17,75]);
+  add("Przedmioty",[R.subTable[0],...R.subjects.map(p=>[p.name,p.avg==null?"":+p.avg.toFixed(2),...p.counts,p.nk,p.zw])],[45]);
+  if(privateView){
+    add("Uczniowie",[R.roster[0].concat(["Ndst. – przedmioty","NK – przedmioty","Braki – przedmioty"]),...R.pupils.map((u,i)=>R.roster[i+1].concat([u.fail.join(", "),u.nk.join(", "),u.missing.join(", ")]))],[7,36,10,20,10,10,10,14,10,12,10,46,46,46]);
+    add("Oceny",R.matrix,[7,36,...R.subjects.map(p=>Math.max(12,p.name.length+2))]);
+  }
+  XLSX.writeFile(book,reportName(R)+(privateView?"":"_zbiorczo")+".xlsx");
+}
+
+function printClassification(R,privateView){
+  const style='@page{size:A4;margin:13mm}*{box-sizing:border-box;print-color-adjust:exact}body{margin:0;color:#292135;font:9pt/1.35 "Segoe UI",sans-serif}article+article{break-before:page}header{font-weight:bold;letter-spacing:.08em;color:#6b349e;border-bottom:2px solid;padding-bottom:6pt}h1{font-size:15pt;margin:10pt 0}h2,h3{break-after:avoid;font-size:11pt;margin:11pt 0 5pt}p{margin:6pt 0}small{float:right}.classPair,.classTiles{display:grid;grid-template-columns:1fr 1fr;gap:8pt}.classTiles{grid-template-columns:repeat(4,1fr);gap:4pt}.classTiles div{background:#f4eef9;border-radius:4pt;padding:5pt;font-size:8pt}.classTiles strong{display:block;color:#562988;font-size:13pt}.classBar{display:grid;grid-template-columns:48% 1fr 24pt;align-items:center;margin:3pt 0;font-size:8pt}.classBar i,.classBar b{display:block;height:5pt;border-radius:3pt;background:#eee7f5}.classBar b{background:#8856bd}.classBar strong{text-align:right}table{border-collapse:collapse;width:100%;font-size:8pt}tr{break-inside:avoid}th,td{padding:3pt 4pt;border-bottom:.5pt solid #ddd7eb;text-align:left;overflow-wrap:anywhere}th{background:#522e79;color:white}tbody tr:nth-child(even){background:#f7f5fa}.subjects td:first-child{width:43%}.issues{table-layout:fixed}.sign{margin:35pt 0 0 auto;width:150pt;text-align:center;border-top:1px solid #999}.warning{padding:5pt 8pt;border-left:3pt solid #c56717;background:#fff2dc}';
+  const page=(label,content)=>'<article><header><small>'+esc(new Date().toLocaleDateString("pl-PL"))+'</small>ZSPM KATOWICE · '+label+'</header><h1>'+esc(R.title)+'</h1>'+content+'</article>';
+  const warnings=R.gaps.count?'<p class="warning">Wyniki wstępne · brakujące oceny: '+R.gaps.count+'. '+R.gaps.likely.map(x=>esc(x.name)+' ('+x.count+')').join(", ")+'</p>':"";
+  let html=page(privateView?"RAPORT WYCHOWAWCY":"RAPORT ZBIORCZY",reportCards(R)+warnings+reportCharts(R)+'<p>'+R.note+'</p><p>'+R.range.map(([k,v])=>k+' <b>'+wyFmt(v)+'</b>').join(" · ")+'</p><p>Do wyróżnienia: średnia od 4,75, zachowanie co najmniej bardzo dobre, bez NK i ocen niedostatecznych. Wynik wymaga potwierdzenia.</p>');
+  html+=page("PRZEDMIOTY",reportTable(R.subTable,"subjects")+'<p>NK · nieklasyfikowanie &nbsp; Zw. · zwolnienie. Średnia nie uwzględnia wpisów literowych.</p>');
+  if(privateView){
+    html+=page("UCZNIOWIE",reportTable(R.roster)+'<p>Kolumna NK podaje liczbę przedmiotów. W podsumowaniu klasy każdy uczeń jest liczony raz.</p>');
+    html+=page("DANE DO SPRAWOZDANIA",'<h2>Oceny niedostateczne, NK i braki</h2>'+(R.concerns.length>1?reportTable(R.concerns,"issues"):"Brak wpisów.")+'<h2>Kandydaci do wyróżnienia</h2>'+esc(R.pupils.filter(u=>u.distinction).map(u=>u.kto).join(", ")||"—")+'<div class="sign">Podpis wychowawcy</div>');
+  }
+  $("#wy-prf")?.remove();
+  const frame=document.createElement("iframe");
+  frame.id="wy-prf";frame.setAttribute("aria-hidden","true");frame.style.cssText="position:fixed;left:-200vw;top:0;width:210mm;height:297mm;border:0";
+  document.body.append(frame);
+  const doc=frame.contentDocument;
+  doc.open();doc.write('<!doctype html><html lang="pl"><head><meta charset="UTF-8"><title>'+esc(reportName(R))+'</title><style>'+style+'</style></head><body>'+html+'</body></html>');doc.close();
+  frame.contentWindow.addEventListener("afterprint",()=>frame.remove(),{once:true});
+  doc.fonts.ready.then(()=>{if(frame.isConnected){frame.contentWindow.focus();frame.contentWindow.print()}});
+}
+const protocolFields=[["date","Data rady"],["teacher","Wychowawca"],["girls","Dziewczęta"],["boys","Chłopcy"],["leftG","Ubyło dziewcząt"],["leftB","Ubyło chłopców"],["newG","Przybyło dziewcząt"],["newB","Przybyło chłopców"]];
+function protocolForm(R){
+  const values=R.K.protocol||{};
+  return '<details class="panel reportDetails"><summary>Załącznik do protokołu rady · Word</summary><form id="protocolForm"><p>Sprawdź dane oddziału. Puste pola pozostaną do uzupełnienia w Wordzie.</p><div class="protocolGrid">'+protocolFields.map(([key,label],i)=>'<label>'+label+'<input name="'+key+'" '+(i<2?'type="text" maxlength="160"':'type="number" min="0" step="1"')+' value="'+esc(values[key]??(i===0?new Date().toLocaleDateString("pl-PL"):i===1?R.K.teacher||"":""))+'"></label>').join("")+'</div><button type="submit" class="btn">Pobierz załącznik .docx</button><p class="note" role="status" id="protocolStatus"></p></form></details>';
+}
+function protocolWord(R,fields){
+  const C=XLSX.CFB,zip=C.utils.cfb_new(),ns="http://schemas.openxmlformats.org/";
+  const put=(name,body)=>C.utils.cfb_add(zip,name,new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+body));
+  put("[Content_Types].xml",'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  put("_rels/.rels",'<Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+ns+'officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  const p=(s,b=false)=>'<w:p><w:pPr>'+(b?'<w:keepNext/>':'')+'<w:spacing w:before="'+(b?170:0)+'" w:after="60"/></w:pPr><w:r><w:rPr>'+(b?'<w:b/><w:color w:val="502D79"/>':'')+'<w:sz w:val="'+(b?24:20)+'"/></w:rPr><w:t xml:space="preserve">'+esc(s).replace(/[\x00-\x08\x0b-\x1f]/g,"")+'</w:t></w:r></w:p>';
+  const val=k=>fields[k]||"……";
+  const moves=(label,a,b)=>p(label+" · razem "+(fields[a]&&fields[b]?+fields[a]+ +fields[b]:"……")+" · dziewczęta "+val(a)+" · chłopcy "+val(b));
+  const names=(list,detail)=>list.map(u=>u.kto+(detail?" ("+u[detail].join(", ")+")":"")).join("; ")||"—";
+  let body=p("Załącznik do protokołu rady pedagogicznej · ZSPM Katowice",true)+p(R.title,true)+p("Data rady "+val("date")+" · Wychowawca "+val("teacher"))+
+    p("Stan oddziału "+R.n+" · dziewczęta "+val("girls")+" · chłopcy "+val("boys"))+moves("Przybyło","newG","newB")+moves("Ubyło","leftG","leftB");
+  if(R.gaps.count)body+=p("Wyniki wstępne. Liczba brakujących ocen: "+R.gaps.count,true)+p(names(R.pupils.filter(u=>u.missing.length),"missing"));
+  body+=p("Klasyfikowani: "+R.tiles[1][0]+" z "+R.n,true)+p(R.note);
+  R.status.forEach(([label,n],i)=>{
+    body+=p(label+" · "+n+" ("+wyFmt(n*100/R.n,1)+"%)",true);
+    if(i)body+=p(names(R.pupils.filter(u=>i===4?u.nk.length:Math.min(3,u.fail.length)===i),i===4?"nk":"fail"));
+  });
+  body+=p("Wyniki i frekwencja",true)+p(R.tiles.slice(4,11).map(([v,k])=>k+" "+v).join(" · "))+p(R.bins.map(([k,n])=>k+": "+n).join(" · "))+p("Kandydaci do wyróżnienia: "+names(R.pupils.filter(u=>u.distinction)));
+  body+=p("Zachowanie",true)+R.conduct.map(([k,n])=>p(k+" ("+n+") · "+names(R.pupils.filter(u=>u.conduct.trim().toLowerCase()===k)))).join("")+p("Uwagi wychowawcy",true)+p("……………………………………………………………………………")+p("Podpis wychowawcy ………………………………");
+  put("word/document.xml",'<w:document xmlns:w="'+ns+'wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="950" w:right="1050" w:bottom="950" w:left="1050"/></w:sectPr></w:body></w:document>');
+  const link=document.createElement("a");
+  link.download=reportName(R)+"_protokol.docx";
+  link.href=URL.createObjectURL(new Blob([C.write(zip,{type:"array",fileType:"zip"})],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}));
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+function classSummary(K,preview,R=classificationReport(K)){
+  const priv=!preview&&!WY.rodzice;
+  const actions=preview?"":'<div class="classHead noprint">'+(priv?'<button id="classWord" class="btn ghost" aria-controls="protocolForm">Word · protokół</button>':'')+'<button id="classExcel" class="btn ghost">Excel</button><button id="classPrint" class="btn">Drukuj / PDF</button></div>';
+  const privacy=preview?"":'<div class="noprint"><label><input id="classPrivacy" type="checkbox" '+(priv?'':'checked')+'> Widok dla rodziców · tylko podsumowanie klasy</label><p class="note" role="status" id="reportMessage">'+(priv?'Raport obejmuje całą klasę i zawiera nazwiska, niezależnie od filtrów. ':'Eksport zbiorczy bez nazwisk. ')+'Pliki PDF, Excel i Word nie są szyfrowane.</p></div>';
+  const ranges=R.range.map(([k,v])=>esc(k)+" <b>"+wyFmt(v)+"</b>"+(priv?" · "+esc(R.pupils.filter(u=>u.avg===v).map(u=>u.kto).join(", ")):"")).join("<br>");
+  const privateRows=priv?'<section class="panel"><h3>Oceny niedostateczne i nieklasyfikowanie</h3>'+(R.concerns.length>1?'<div class="reportScroll">'+reportTable(R.concerns)+'</div>':'Brak wpisów.')+'<h3 class="honor">Kandydaci do wyróżnienia</h3><p>'+esc(R.pupils.filter(u=>u.distinction).map(u=>u.kto+" ("+wyFmt(u.avg)+")").join(", ")||"—")+'</p><p class="note">Średnia od 4,75, zachowanie wzorowe lub bardzo dobre, bez jedynek i NK. Sprawdź braki przed zatwierdzeniem.</p></section>':"";
+  const bars=R.subjects.slice().sort((a,b)=>(a.avg??9)-(b.avg??9)).map(p=>'<div class="classBar"><span>'+esc(p.name)+(p.counts[5]?' · ndst. '+p.counts[5]:'')+(p.nk?' · NK '+p.nk:'')+'</span><i><b style="width:'+100*p.avg/6+'%"></b></i><strong>'+wyFmt(p.avg)+'</strong></div>').join("");
+  const first='<div class="classReport"><div class="classHead"><h2>'+esc(R.title)+'</h2>'+actions+'</div>'+privacy+gapNotice(K,R.gaps,preview)+reportCards(R)+'<p class="note classificationNote">'+R.note+'</p>'+reportCharts(R)+'<div>'+ranges+'</div>'+privateRows+
+    '<section class="panel"><h3>Przedmioty</h3><p class="note">Średnie z dziennika lub obliczone z ocen liczbowych. NK i zwolnienia są liczone osobno.</p>'+bars+'<details class="reportDetails"><summary>Rozkład ocen według przedmiotu</summary>'+subjectBreakdown(R)+'<div class="reportScroll">'+reportTable(R.subTable)+'</div></details></section>';
+  if(preview)return first+'</div>';
+  return first+'<details class="panel reportDetails"><summary>Dane do sprawozdania</summary><div class="reportScroll">'+reportTable([["Wskaźnik","Wynik","Udział lub szczegóły"],...reportStats(R,priv).map(r=>[r[0],r[1],r[2]??""])])+'</div></details>'+
+    (priv?protocolForm(R)+'<details class="panel reportDetails"><summary>Pełna tabela ocen</summary><div class="reportScroll">'+reportTable(R.matrix,"matrix")+'</div></details>'+
+    '<section class="panel"><h3>Uczniowie</h3><div class="classHead noprint"><input id="classSearch" type="search" placeholder="Nazwisko lub numer" aria-label="Szukaj ucznia"><select id="classFilter" aria-label="Filtr uczniów"><option value="">Wszyscy</option><option value="nk">Nieklasyfikowani</option><option value="missing">Brak ocen klasyfikacyjnych</option><option value="fail">Ocena niedostateczna</option><option value="low">Frekwencja poniżej 80%</option><option value="abs">Godziny nieusprawiedliwione</option><option value="high">Średnia od 4,75</option><option value="honor">Do wyróżnienia</option></select><select id="classSort" aria-label="Sortowanie uczniów"><option value="nr">Numer w dzienniku</option><option value="avg">Najwyższa średnia</option><option value="nk">Najwięcej NK</option><option value="fail">Najwięcej jedynek</option><option value="conduct">Zachowanie</option></select></div><div id="classRows"></div></section>':"")+'</div>';
+}
+function showClassification(){
+  if(!WY.dane?.klasyfikacja){
+    $("#wy-main").innerHTML='<section class="panel"><h2>Raport klasyfikacyjny</h2><p>Wybierz plik <strong>ZestawienieKlasyfikacja.xlsx</strong> i zatwierdź podgląd. Zobaczysz wykresy, listę brakujących ocen oraz osobne zestawienia nieklasyfikowań i ocen niedostatecznych.</p><p class="note">Po zapisaniu danych możesz wydrukować raport, zapisać PDF, pobrać arkusz Excel lub przygotować załącznik do protokołu w Wordzie.</p></section>'+wyUpload()+wySciaga();
+    $("#wy-f").closest("details").open=true;
+    wyBindUpload();
+    return;
+  }
+  const K=WY.dane.klasyfikacja,R=classificationReport(K),privateView=!WY.rodzice;
+  $("#wy-main").innerHTML=wyUpload()+classSummary(K,false,R)+wySciaga();
+  wyBindUpload();
+  const status=$("#reportMessage");
+  $("#classPrint").onclick=()=>printClassification(R,privateView);
+  $("#classExcel").onclick=async()=>{
+    try{await wyLibs(true);if(status.isConnected&&activeVault(vault))reportExcel(R,privateView)}
+    catch{status.textContent="Nie udało się przygotować arkusza."}
+  };
+  $("#classPrivacy").onchange=e=>{$("#wy-prf")?.remove();WY.rodzice=e.target.checked;showClassification()};
+  if(!privateView)return;
+  const form=$("#protocolForm");
+  if(form)$("#classWord").onclick=()=>{
+    const details=form.closest("details");
+    details.open=true;
+    details.querySelector("summary").focus({preventScroll:true});
+    details.scrollIntoView({block:"center"});
+  };
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const fields=Object.fromEntries(new FormData(form)),info=$("#protocolStatus"),button=form.querySelector("button");
+    if((fields.girls||fields.boys)&&(!fields.girls||!fields.boys||+fields.girls+ +fields.boys!==R.n)){
+      info.textContent="Uzupełnij obie liczby. Ich suma musi wynosić "+R.n+".";return;
+    }
+    button.disabled=true;
+    try{
+      await wyLibs(true);
+      if(!form.isConnected||!activeVault(vault))return;
+      protocolWord(R,fields);
+      const next={...WY.dane,klasyfikacja:{...K,protocol:fields}};
+      await wyApi({akcja:"zapiszKlase",dane:next});
+      if(form.isConnected){K.protocol=fields;info.textContent="Przygotowano załącznik i zapisano pola w zaszyfrowanych danych."}
+    }catch{info.textContent="Sprawdź pobranie załącznika i zapis pól. Nie udało się zakończyć operacji."}
+    finally{button.disabled=false}
+  };
+  const gaps=R.gaps.byStudent;
+  const update=()=>{
+    const q=$("#classSearch").value.trim().toLowerCase(),filter=$("#classFilter").value,order=$("#classSort").value;
+    const rows=R.pupils.filter(u=>(!q||u.kto.toLowerCase().includes(q)||String(u.nr)===q)&&
+      (!filter||({missing:gaps.has(u.nr),nk:u.nk.length,fail:u.fail.length,low:u.attendance!=null&&u.attendance<80,abs:u.unexc>0,high:u.avg>=4.75,honor:u.distinction})[filter]));
+    const rank=u=>({nr:u.nr,avg:-(u.avg??-1),nk:-u.nk.length,fail:-u.fail.length,conduct:R.conduct.findIndex(([k])=>k===u.conduct.trim().toLowerCase())})[order];
+    rows.sort((a,b)=>rank(a)-rank(b)||a.nr-b.nr);
+    $("#classRows").innerHTML=rows.map(u=>'<details><summary>'+u.nr+'. '+esc(u.kto)+' · śr. '+wyFmt(u.avg)+' · frekw. '+(u.attendance==null?"—":wyFmt(u.attendance)+"%")+(u.fail.length?' · ndst. '+u.fail.length:'')+(u.nk.length?'<span class="gapFlag nk">NK · '+u.nk.map(esc).join(", ")+'</span>':'')+(gaps.has(u.nr)?'<span class="gapFlag">Brak ocen · '+gaps.get(u.nr).map(esc).join(", ")+'</span>':'')+'</summary><p>Zachowanie — '+esc(u.conduct)+' · Uspraw. '+(u.exc??"—")+' · Nieuspraw. '+(u.unexc??"—")+' · Spóźnienia '+(u.late??"—")+'</p>'+u.grades.map((g,i)=>g?'<div>'+esc(K.subjects[i])+' <b>'+esc(g)+'</b></div>':"").join("")+'</details>').join("")||"Brak wyników.";
+  };
+  if($("#showMissing"))$("#showMissing").onclick=()=>{
+    $("#classSearch").value="";$("#classFilter").value="missing";update();
+    $("#classFilter").focus({preventScroll:true});$("#classFilter").scrollIntoView({block:"center"});
+  };
+  $("#classSearch").oninput=$("#classFilter").onchange=$("#classSort").onchange=update;update();
+}
+function classTools(){
+  const main=$("#wy-main");
+  main.innerHTML='<div class="classPair form"><section class="panel"><h2>Wigilia</h2><p>Losowanie prezentów bez trafienia na siebie. Każdy dostaje jeden prezent.</p><label>Uczestnicy · jedna osoba w wierszu<textarea rows="6" id="giftPeople"></textarea></label><button class="btn" id="giftDraw">Losuj pary</button><div id="giftResult" aria-live="polite"></div></section>'+
+    '<section class="panel"><h2>Wycieczka</h2><p>Oblicz koszt na osobę. Utwórz listę zgód i wpłat dla klasy w Checklistach.</p><label>Cel wycieczki<input type="text" id="tripName"></label><label>Łączny koszt w zł<input id="tripCost" type="number" min="0" step="0.01"></label><label>Liczba uczestników<input id="tripN" type="number" min="1"></label><p id="tripResult"></p><button class="btn" id="tripStart">Przygotuj checklistę</button></section></div>';
+  const pupils=WY.rodzice?[]:wyUczniowie();
+  $("#giftPeople").value=pupils.map(u=>u.kto).join("\n");
+  $("#giftPeople").oninput=()=>$("#giftResult").replaceChildren();
+  $("#giftDraw").onclick=()=>{
+    const names=$("#giftPeople").value.split("\n").map(v=>v.trim()).filter(Boolean),result=$("#giftResult");
+    if(names.length<2||new Set(names).size!==names.length){result.textContent="Wpisz co najmniej dwie osoby. Rozróżnij powtarzające się nazwiska.";return}
+    for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]]}
+    result.innerHTML=names.map((n,i)=>'<details><summary>'+esc(n)+'</summary>Prezent dla — '+esc(names[(i+1)%names.length])+'</details>').join("");
+  };
+  $("#tripN").value=pupils.length||"";
+  function cost(){
+    const n=+$("#tripN").value,amount=+$("#tripCost").value;
+    return n>0&&Number.isInteger(n)&&amount>0?wyFmt(Math.ceil(Math.round(amount*100)/n)/100)+" zł":"";
+  }
+  $("#tripN").oninput=$("#tripCost").oninput=()=>$("#tripResult").textContent=cost()?"Na osobę około "+cost():"Podaj koszt i liczbę osób.";
+  $("#tripStart").onclick=()=>{
+    const title=$("#tripName").value.trim(),price=cost();
+    WY.tab="listy";WY.lista=null;wyRender();$("#wl-new").click();
+    $("#wl-n").value="Wycieczka"+(title?" – "+title:"");$("#wl-k").value="Zgoda rodzica\nWpłata "+price+"\nLegitymacja";
+  };
+}
 function wyParse(wb){
   var out={meta:wyMeta(wb)},n;
   if(wb.Sheets["ZestROCUcznPrzedmioty"]){
@@ -1564,9 +1984,11 @@ function wyParse(wb){
     var iu=ix(/^Uczeń/),ik=ix(/^Kategoria/),it=ix(/^Typ/),ir=ix(/^Rodzaj/),itr=ix(/^Treść/),ip=ix(/^Punkty/),un=ix(/^Nauczyciel/);
     out.uwagi=R.slice(1).filter(function(r){return wyUczen(r[iu])}).map(function(r){var u=wyUczen(r[iu]);return {nr:u.nr,kto:u.kto,kategoria:r[ik]||"",typ:r[it]||"",rodzaj:r[ir]||"",tresc:r[itr]||"",pkt:wyNum(r[ip]),naucz:r[un]||""}});
   }
+  const classification=readClassification(wb);
+  if(classification)out.klasyfikacja=classification;
   return out;
 }
-function wyMerge(a,b){var o=JSON.parse(JSON.stringify(a||{}));["oceny","frekwencja","zagrozenia","uwagi"].forEach(function(k){if(b[k]!==undefined)o[k]=b[k]});o.meta=Object.assign({},o.meta||{},b.meta||{});o.wczytano=new Date().toISOString();return o}
+function wyMerge(a,b){var o=JSON.parse(JSON.stringify(a||{}));["oceny","frekwencja","zagrozenia","uwagi","klasyfikacja"].forEach(function(k){if(b[k]!==undefined)o[k]=b[k]});o.meta=Object.assign({},o.meta||{},b.meta||{});o.wczytano=new Date().toISOString();return o}
 /* --- panel wychowawcy: zakładki, checklisty, konta --- */
 var WY_LOCAL_KEY="zspm-grafika-wychowawca";
 var teacherAccount=null, teacherSessionTimer;
@@ -1577,27 +1999,257 @@ var TEACHER_PUBLIC_KEY="sb_publishable_zQa2kuMHP5ucGEYKgrA4LA_wOGt1t7G";
 function teacherHasRole(account){
   return !!(account&&account.id&&account.app_metadata&&account.app_metadata.role==="teacher");
 }
-function readTeacherSession(){
-  try{return JSON.parse(sessionStorage.getItem(TEACHER_SESSION_KEY))}catch(e){return null}
+// Private teacher data. Only authenticated ciphertext is persisted.
+// The Supabase account ID binds a file to its owner without writing the ID into it.
+let vault=null, memorySession=null, idleTimer, loginFailures=[], loginPause=0;
+const VAULT_FORMAT="zspm-aesgcm-1", IDLE_MS=15*60*1000;
+const utf8=new TextEncoder();
+function to64(bytes){
+  let s="";
+  for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(s);
 }
+function from64(s){return Uint8Array.from(atob(s),x=>x.charCodeAt(0))}
+async function fileKey(secret,salt){
+  const base=await crypto.subtle.importKey("raw",utf8.encode(secret),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",iterations:600000,salt},base,
+    {name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+function fileParams(v,iv){
+  return {name:"AES-GCM",iv,additionalData:utf8.encode(VAULT_FORMAT+"|"+v.owner)};
+}
+async function seal(v,state){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=await crypto.subtle.encrypt(fileParams(v,iv),v.key,utf8.encode(JSON.stringify(state)));
+  return JSON.stringify({format:VAULT_FORMAT,salt:to64(v.salt),iv:to64(iv),data:to64(new Uint8Array(data))});
+}
+async function openSeal(v,obj){
+  const iv=from64(obj.iv);
+  if(obj.format!==VAULT_FORMAT||iv.length!==12||v.salt.length!==16)throw Error();
+  const data=await crypto.subtle.decrypt(fileParams(v,iv),v.key,from64(obj.data));
+  return JSON.parse(new TextDecoder().decode(data));
+}
+window.addEventListener("storage",e=>{
+  if(vault&&(e.key===vault.slot||e.key===null))lockTeacher();
+});
+let lockAfter=0;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&memorySession&&Date.now()>=lockAfter)lockTeacher()});
+function resetIdle(){
+  lockAfter=Date.now()+IDLE_MS;
+  clearTimeout(idleTimer);
+  if(memorySession)idleTimer=setTimeout(lockTeacher,IDLE_MS);
+}
+function lockTeacher(){
+  const session=memorySession;
+  clearTeacherSession();
+  if(session)teacherAuth("/logout?scope=local",{method:"POST",token:session.token}).catch(()=>{});
+  if(["wychowawca","kalendarz"].includes(curHash()))route(false);
+}
+["pointerdown","keydown","input","wheel"].forEach(name=>document.addEventListener(name,e=>{
+  if(e.isTrusted&&memorySession){if(Date.now()>=lockAfter)lockTeacher();else resetIdle()}
+},{passive:true}));
+window.addEventListener("pagehide",()=>{
+  if(memorySession){
+    clearTeacherSession();
+    if(["wychowawca","kalendarz"].includes(curHash()))app().replaceChildren();
+  }
+});
+window.addEventListener("pageshow",e=>{if(e.persisted)route(false)});
+function readTeacherSession(){return memorySession}
 function saveTeacherSession(session){
-  try{
-    if(session)sessionStorage.setItem(TEACHER_SESSION_KEY,JSON.stringify(session));
-    else sessionStorage.removeItem(TEACHER_SESSION_KEY);
-  }catch(e){}
+  memorySession=session;
+  try{sessionStorage.removeItem(TEACHER_SESSION_KEY)}catch{}
+  resetIdle();
 }
+function activeVault(v){
+  return !!v&&v===vault&&memorySession?.expires>Date.now()&&teacherAccount?.id===v.owner;
+}
+function vaultGate(calendar){
+  const owner=teacherAccount.id,slot=teacherDataKey();
+  let original;
+  try{original=localStorage.getItem(slot)}catch{app().textContent="Włącz pamięć witryny, aby otworzyć dane.";return}
+  let legacy=false;
+  try{legacy=!!original&&!JSON.parse(original).format}catch{app().textContent="Nie można odczytać istniejącego zapisu. Nie zmieniono danych.";return}
+  const create=!original;
+  hero(false);
+  app().innerHTML=crumb([["Wychowawca"]])+'<section class="panel teacher-login-card"><h1>Dane wychowawcy</h1>'+
+    '<p>Oceny, checklisty i kalendarz pozostają na urządzeniu. Użyj osobnej frazy do szyfrowania. Nie wysyłamy jej do Supabase. Bez niej nie odzyskasz kopii.</p>'+
+    (legacy?'<p role="alert">Znaleziono starszy zapis bez szyfrowania. Ustaw frazę, aby zaszyfrować go na tym koncie. Do tego czasu stary zapis pozostaje w przeglądarce.</p>':'')+
+    '<form id="unlock" class="form"><div class="field"><label for="key1">'+(create||legacy?'Ustaw frazę · minimum 16 znaków':'Fraza do danych lokalnych')+'</label><input id="key1" type="password" minlength="16" maxlength="512" required autocomplete="off"></div>'+
+    (create||legacy?'<div class="field"><label for="key2">Powtórz frazę</label><input id="key2" type="password" required autocomplete="off"></div>':'')+
+    '<button class="btn" type="submit">'+(create?'Utwórz zaszyfrowany zapis':legacy?'Zaszyfruj i otwórz':'Odblokuj')+'</button></form>'+
+    (create?'<details class="vaultRestore"><summary>Otwórz kopię z pliku na tym koncie</summary><p>Wybierz zapis .zspm i wpisz jego frazę.</p><input type="file" id="startFile" accept=".zspm"><input type="password" id="startPass" aria-label="Fraza kopii" autocomplete="off"><button type="button" class="btn ghost" id="startRestore">Otwórz kopię</button></details>':'')+
+    '<p id="vaultError" role="status"></p></section>';
+  const form=$("#unlock"),err=$("#vaultError");
+  if(localStorage.getItem(WY_LOCAL_KEY)!==null){
+    const warn=document.createElement("p");
+    warn.textContent="Na tym urządzeniu istnieje też stary zapis bez przypisanego konta. Nie został automatycznie przypisany ani zaszyfrowany. Zachowaj oryginalny Excel i sprawdź właściciela zapisu.";
+    form.before(warn);
+  }
+  let busy=false;
+  async function unlock(file){
+    if(busy)return;
+    busy=true;err.textContent="Sprawdzanie…";
+    const source=file?$("#startPass"):$("#key1");
+    let secret=source.value;source.value="";
+    const repeat=$("#key2");
+    try{
+      if(!crypto.subtle){err.textContent="Potrzebne jest bezpieczne połączenie HTTPS.";return}
+      if(secret.length<16||(!file&&repeat&&secret!==repeat.value)){
+        err.textContent="Wpisz zgodne frazy o długości co najmniej 16 znaków.";return;
+      }
+      if(file&&file.size>12*1024*1024)throw Error();
+      const raw=file?await file.text():original;
+      const obj=raw?JSON.parse(raw):null;
+      const encrypted=obj?.format===VAULT_FORMAT;
+      if((file&&!encrypted)||(obj?.format&&!encrypted))throw Error();
+      const salt=encrypted?from64(obj.salt):crypto.getRandomValues(new Uint8Array(16));
+      const key=await fileKey(secret,salt);
+      const v={owner,slot,key,salt,queue:Promise.resolve(),pending:0,folder:null};
+      const state=encrypted?await openSeal(v,obj):obj;
+      if(state&&(!Array.isArray(state.listy)||!Array.isArray(state.wyd)))throw Error();
+      v.state=state||{dane:null,zapisano:"",listy:[],wyd:[]};
+      const serialized=encrypted?raw:await seal(v,v.state);
+      if(!encrypted&&JSON.stringify(await openSeal(v,JSON.parse(serialized)))!==JSON.stringify(v.state))throw Error();
+      if(!form.isConnected||teacherAccount?.id!==owner)return;
+      if(localStorage.getItem(slot)!==original){err.textContent="Zapis zmienił się w innej karcie. Odśwież stronę.";return}
+      if(serialized!==original)localStorage.setItem(slot,serialized);
+      v.raw=serialized;vault=v;openTeacherPage(teacherAccount,memorySession,calendar);
+    }catch(e){err.textContent=e.name==="QuotaExceededError"?"Brak miejsca w przeglądarce. Poprzedni zapis pozostał bez zmian.":"Nie udało się otworzyć danych. Sprawdź konto, plik i frazę."}
+    finally{secret="";if(repeat)repeat.value="";busy=false}
+  }
+  form.onsubmit=e=>{e.preventDefault();unlock(null)};
+  if($("#startRestore"))$("#startRestore").onclick=()=>{
+    const file=$("#startFile").files[0];
+    if(file)unlock(file);else err.textContent="Wybierz plik .zspm.";
+  };
+}
+function vaultStatus(v,text){
+  if(vault!==v)return;
+  v.status=text;
+  const note=$("#vaultStatus");if(note)note.textContent=text;
+}
+async function writeCopy(v,folder,raw,autoName){
+  const name=autoName||"Klasa-"+new Date().toISOString().replace(/[:.]/g,"-")+".zspm";
+  if(!folder){
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(new Blob([raw],{type:"application/octet-stream"}));
+    link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    return;
+  }
+  const handle=await folder.getFileHandle(name,{create:true});
+  const writer=await handle.createWritable();
+  try{await writer.write(raw);await writer.close()}catch(e){await writer.abort().catch(()=>{});throw e}
+  if(await (await handle.getFile()).text()!==raw)throw Error();
+}
+function vaultControls(){
+  const v=vault;
+  const section=document.createElement("details");section.className="localInfo vaultRestore noprint";
+  section.innerHTML='<summary>Dane zaszyfrowane · kopie i folder</summary>'+
+    '<p>Zmiany zapisują się automatycznie w tej przeglądarce. '+(window.showDirectoryPicker?'Po wybraniu folderu panel utworzy w nim plik na tę sesję i będzie go aktualizować po każdej zmianie. ':'')+'Przycisk „Zapisz kopię” tworzy dodatkowy plik. Każda kopia obejmuje klasę, checklisty i kalendarz. Wybierz prywatny folder poza chmurą i repozytorium GitHub. Pliki Excel, wydruki i eksport kalendarza poza panelem nie są szyfrowane przez tę funkcję.</p>'+
+    (window.showDirectoryPicker?'<button class="btn ghost" id="vaultDir">Wybierz folder i włącz autozapis</button> ':'<p>Ta przeglądarka obsługuje tylko ręczne kopie. W Firefoxie włącz w ustawieniach pobierania pytanie o miejsce zapisu każdego pliku.</p>')+
+    '<button class="btn" id="vaultExport">Zapisz kopię .zspm</button> <button class="btn ghost" id="vaultImport">Przywróć kopię</button>'+
+    '<input type="file" id="vaultFile" hidden accept=".zspm"><p role="status" id="vaultStatus"></p>'+
+    '<p>Po 15 minutach bezczynności panel się zablokuje. Do otwarcia kopii potrzebujesz tego samego konta i frazy użytej przy jej zapisie.</p>';
+  const find=x=>section.querySelector(x);
+  find("#vaultStatus").textContent=v.status||(window.showDirectoryPicker?"Folder wybierasz na czas sesji.":"Zapisz kopię po zmianach.");
+  if(find("#vaultDir"))find("#vaultDir").onclick=async()=>{
+    try{
+      const folder=await window.showDirectoryPicker({mode:"readwrite",id:"zspm-backups"});
+      if(!activeVault(v))return;
+      await v.queue;
+      if(!activeVault(v)||v.pending||v.failed)return vaultStatus(v,"Zakończ zapis i wybierz folder ponownie.");
+      const autoName="Klasa-auto-"+crypto.randomUUID()+".zspm";
+      const raw=v.raw;
+      await writeCopy(v,folder,raw,autoName);
+      if(!activeVault(v)||v.pending||v.raw!==raw)return vaultStatus(v,"Zapis uległ zmianie. Wybierz folder ponownie.");
+      v.folder=folder;v.autoName=autoName;
+      vaultStatus(v,"Automatyczny zapis w folderze "+folder.name+" do czasu wylogowania. Plik "+autoName);
+    }catch(e){if(e.name!=="AbortError")vaultStatus(v,"Brak dostępu do folderu. Możesz pobrać kopię.")}
+  };
+  find("#vaultExport").onclick=async()=>{
+    try{
+      await v.queue;
+      if(!activeVault(v))return;
+      if(v.failed||v.pending)throw Error();
+      const folder=v.folder,raw=v.raw;
+      await writeCopy(v,folder,raw);
+      vaultStatus(v,folder?"Zapisano i sprawdzono kopię w folderze "+folder.name+".":"Przekazano kopię do pobrania. Sprawdź zapis pliku.");
+    }catch{vaultStatus(v,"Nie zapisano kopii. Sprawdź folder i stan zapisu.");v.folder=null}
+  };
+  const chooser=find("#vaultFile");
+  find("#vaultImport").onclick=()=>chooser.click();
+  chooser.onchange=async()=>{
+    const file=chooser.files[0];chooser.value="";
+    if(!file||!activeVault(v))return;
+    if(file.size>12*1024*1024)return vaultStatus(v,"Za duży plik.");
+    if(v.pending)return vaultStatus(v,"Poczekaj na zakończenie zapisu.");
+    const prev=v.raw;
+    const dialog=document.createElement("form");dialog.className="form";
+    dialog.innerHTML='<label>Fraza otwieranej kopii<input type="password" required autocomplete="off" maxlength="512"></label><button class="btn">Sprawdź i przywróć</button>';
+    section.querySelector("form")?.remove();section.append(dialog);
+    dialog.onsubmit=async e=>{
+      e.preventDefault();
+      const input=dialog.querySelector("input"),secret=input.value;input.value="";
+      try{
+        const obj=JSON.parse(await file.text());
+        if(obj.format!==VAULT_FORMAT)throw Error();
+        const salt=from64(obj.salt);
+        const state=await openSeal({owner:v.owner,salt,key:await fileKey(secret,salt)},obj);
+        if(!Array.isArray(state?.listy)||!Array.isArray(state?.wyd))throw Error();
+        if(!dialog.isConnected||!activeVault(v)||v.pending||v.raw!==prev)throw Error();
+        if(!confirm("Zastąpić bieżącą klasę, checklisty i kalendarz wybraną kopią? Zachowasz obecną frazę lokalną."))return;
+        await queueChange(v,()=>state);
+        if(activeVault(v)){wyLock(false);kalLock(false);route(false)}
+      }catch{vaultStatus(v,"Nie przywrócono kopii. Sprawdź konto, frazę, plik i miejsce w przeglądarce.")}
+    };
+  };
+  const erase=document.createElement("button");
+  erase.className="btn ghost";erase.textContent="Usuń zapis z tej przeglądarki";
+  erase.onclick=()=>{
+    if(!activeVault(v)||v.pending||localStorage.getItem(v.slot)!==v.raw)return vaultStatus(v,"Nie można usunąć zapisu podczas zmian.");
+    if(!confirm("Usunąć zaszyfrowane dane tego konta z tej przeglądarki? Sprawdź najpierw, czy masz aktualną kopię .zspm. Pliki na dysku pozostaną."))return;
+    localStorage.removeItem(v.slot);lockTeacher();
+  };
+  section.append(erase);
+  return section;
+}
+function queueChange(v,change){
+  v.pending++;
+  const job=v.queue.then(async()=>{
+    if(!activeVault(v))throw Error("Odblokuj dane.");
+    const next=change(clone(v.state)),raw=await seal(v,next);
+    if(!activeVault(v)||localStorage.getItem(v.slot)!==v.raw)throw Error("Zapis zmienił się lub sesja wygasła. Odśwież panel.");
+    try{localStorage.setItem(v.slot,raw)}catch{throw Error("Za mało miejsca na zaszyfrowany zapis.")}
+    v.state=next;v.raw=raw;v.failed=false;
+    if(v.folder){
+      try{
+        await writeCopy(v,v.folder,raw,v.autoName);
+        vaultStatus(v,"Zaszyfrowano w przeglądarce i w folderze "+v.folder.name+".");
+      }catch{
+        v.folder=null;
+        vaultStatus(v,"Zapisano tylko w przeglądarce. Autozapis w folderze zatrzymany. Wybierz folder ponownie.");
+        if(activeVault(v))$("#vaultStatus")?.closest("details")?.setAttribute("open","");
+      }
+    }else vaultStatus(v,"Zapisano w przeglądarce. Pamiętaj o osobnej kopii.");
+    return next;
+  }).finally(()=>{v.pending--});
+  v.queue=job.catch(()=>{v.failed=true});
+  return job;
+}
+
 function teacherAuth(path, options){
   options=options||{};
   var headers={apikey:TEACHER_PUBLIC_KEY};
   if(options.token)headers.Authorization="Bearer "+options.token;
   if(options.body)headers["Content-Type"]="application/json";
   return fetch(TEACHER_AUTH_URL+path,{
-    method:options.method||"GET",headers:headers,cache:"no-store",
+    method:options.method||"GET",headers:headers,cache:"no-store",redirect:"error",credentials:"omit",referrerPolicy:"no-referrer",
     body:options.body?JSON.stringify(options.body):undefined
   });
 }
 function clearTeacherSession(){
-  clearTimeout(teacherSessionTimer);
+  clearTimeout(teacherSessionTimer);vault=null;clearTimeout(WY.lzt);WY.S=null;WY.msg="";KAL.edit=null;$("#wy-prf")?.remove();
   saveTeacherSession(null);
   teacherAccount=null;
   wyLock(false);
@@ -1611,7 +2263,8 @@ function openTeacherPage(account,session,calendar){
     clearTeacherSession();
     if(curHash()==="wychowawca"||curHash()==="kalendarz")route(false);
   },Math.max(0,session.expires-Date.now()));
-  if(calendar)kalendarzView();else wychowawcaView();
+  if(!activeVault(vault))vaultGate(calendar);
+  else if(calendar)kalendarzView();else wychowawcaView();
   var bar=document.createElement("div");
   bar.className="toolbar teacher-session noprint";
   bar.innerHTML='<span class="note">'+esc(account.email||"Konto nauczyciela")+'</span><button type="button" class="btn ghost">Wyloguj</button>';
@@ -1622,6 +2275,7 @@ function openTeacherPage(account,session,calendar){
   };
   var trail=$(".crumb",app());
   if(trail)trail.after(bar);else app().prepend(bar);
+  if(activeVault(vault))bar.after(vaultControls());
 }
 function teacherLoginView(calendar,message){
   hero(false);
@@ -1633,6 +2287,8 @@ function teacherLoginView(calendar,message){
   if(message)setStatus(status,message,false);
   form.onsubmit=async function(event){
     event.preventDefault();
+    if(button.disabled)return;
+    if(loginPause>Date.now())return setStatus(status,"Odczekaj minutę przed kolejną próbą.",false);
     var password=$("#teacher-password");
     var credentials={email:$("#teacher-email").value.trim(),password:password.value};
     password.value="";
@@ -1640,15 +2296,18 @@ function teacherLoginView(calendar,message){
     setStatus(status,"Logowanie…");
     try{
       var response=await teacherAuth("/token?grant_type=password",{method:"POST",body:credentials});
+      credentials.password="";
+      if(!response.ok){loginFailures=loginFailures.filter(t=>t>Date.now()-60000);loginFailures.push(Date.now());if(response.status===429||loginFailures.length>=5)loginPause=Date.now()+60000;}
       if(!response.ok)throw new Error(response.status===429?"Za dużo prób. Spróbuj ponownie za chwilę.":"Sprawdź adres e-mail i hasło.");
       var result=await response.json();
       if(!teacherHasRole(result.user))throw new Error("To konto nie ma dostępu nauczyciela.");
+      loginFailures=[];
       var expires=Date.now()+Number(result.expires_in)*1000;
       if(!result.access_token||!Number.isFinite(expires)||expires<=Date.now())throw new Error("Nie udało się potwierdzić sesji.");
       if(form.isConnected)openTeacherPage(result.user,{token:result.access_token,expires:expires},calendar);
     }catch(error){
       if(form.isConnected)setStatus(status,error instanceof TypeError?"Nie udało się połączyć z Supabase.":error.message,false);
-    }finally{if(form.isConnected)button.disabled=false}
+    }finally{credentials.password="";if(form.isConnected)button.disabled=false}
   };
 }
 async function teacherOnlineView(calendar){
@@ -1667,12 +2326,12 @@ async function teacherOnlineView(calendar){
     if(response.ok){
       var account=await response.json();
       if(!pending.isConnected)return;
-      if(teacherHasRole(account))return openTeacherPage(account,session,calendar);
+      if(teacherHasRole(account)&&session===memorySession)return openTeacherPage(account,session,calendar);
     }
     clearTeacherSession();
     teacherLoginView(calendar,"Zaloguj się ponownie, aby otworzyć panel.");
   }catch(error){
-    if(pending.isConnected)teacherLoginView(calendar,"Nie udało się sprawdzić sesji. Spróbuj ponownie.");
+    if(pending.isConnected){clearTeacherSession();teacherLoginView(calendar,"Nie udało się sprawdzić sesji. Spróbuj ponownie.");}
   }
 }
 function teacherDataKey(){
@@ -1683,13 +2342,15 @@ function isLocalAddress(){
   return location.protocol==="file:"||["localhost","127.0.0.1","[::1]"].includes(location.hostname);
 }
 function wyLocalAvailable(){
-  return S.mode==="local"&&(teacherAccount!==null||(isLocalAddress()&&!S.config.egzaminUrl));
+  return activeVault(vault);
 }
 function wyLocalData(){
-  return Object.assign({dane:null,zapisano:"",listy:[],wyd:[]},LS.get(teacherDataKey(),null));
+  if(!activeVault(vault))throw Error("Odblokuj dane.");return clone(vault.state);
 }
 async function wyLocalApi(body){
-  var state=wyLocalData();
+  const v=vault;if(!activeVault(v))throw Error("Odblokuj dane.");
+  body=clone(body);
+  const state=await queueChange(v,state=>{
   if(body.akcja==="zapiszKlase"){
     state.dane=body.dane;
     state.zapisano=new Date().toISOString();
@@ -1702,37 +2363,60 @@ async function wyLocalApi(body){
   }else if(body.akcja==="kalendarz"&&body.co==="usun"){
     state.wyd=state.wyd.filter(function(event){return event.id!==body.id});
   }else{
-    throw new Error("Ta funkcja wymaga własnego połączenia z Google.");
+    throw new Error("Nieobsługiwana operacja panelu.");
   }
-  try{localStorage.setItem(teacherDataKey(),JSON.stringify(state))}
-  catch(e){throw new Error("Nie udało się zapisać danych w tej przeglądarce.")}
+    return state;
+  });
   return {ok:true,zapisano:state.zapisano,wyd:body.wyd};
 }
-function schoolApi(body){
-  return fetch(S.config.egzaminUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(r){if(!r.ok)throw new Error(r.blad||"Błąd");return r})}
-function wyApi(body){
-  if(wyLocalAvailable())return wyLocalApi(body);
-  if(!isLocalAddress())return Promise.reject(new Error("Zaloguj się ponownie."));
-  return schoolApi(Object.assign({},body,{login:SEC.l||"",haslo:SEC.h}));
+// Optional legacy integration for public announcements, exams and contact only.
+// Class data and teacher calendars never use this adapter.
+function googleEndpoint(value){
+  return /^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(value);
+}
+const googleRequests=[];
+async function googlePost(body){
+  const url=S.config.egzaminUrl;
+  if(!googleEndpoint(url)||!body||["odczyt","zapiszKlase","zapiszListe","kalendarz","konto"].includes(body.akcja))
+    throw Error("Nieprawidłowa konfiguracja usługi.");
+  const now=Date.now();
+  while(googleRequests.length&&googleRequests[0]<now-60000)googleRequests.shift();
+  if(googleRequests.length>=30)throw Error("Odczekaj minutę przed kolejnym żądaniem.");
+  googleRequests.push(now);
+  // Escape only spreadsheet-bound text. Never modify a credential.
+  const textFields=new Set(["imie","nazwisko","kto","tresc","email","temat","klasa","uczen","uwagi","zadanie","kwal","www"]);
+  const payload=JSON.stringify(body,(k,v)=>textFields.has(k)&&typeof v==="string"&&/^[\s\u0000-\u001f]*[=+\-@]/.test(v)?"'"+v:v);
+  return fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:payload,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
 }
 
-function wyTabs(){var K=WY.konto||{},t=WY.tab||"analiza",it=[["analiza","📊 Analiza klasy"],["listy","✅ Checklisty ("+(WY.listy||[]).length+")"],["konta",K.admin?"👥 Konta wychowawców":"👤 Moje konto"]];
-  if(wyLocalAvailable())it.pop();
+function wyApi(body){return wyLocalApi(body)}
+
+function wyTabs(){var K=WY.konto||{},t=WY.tab||"analiza",it=[["analiza","Analiza klasy"],["narzedzia","Narzędzia"],["listy","Checklisty ("+(WY.listy||[]).length+")"]];
+  const reports=["klasyfikacja","Klasyfikacja i raporty"];
+  if(WY.dane?.klasyfikacja&&!hasReports(WY.dane))it[0]=reports;
+  else it.splice(1,0,reports);
+
   return '<div class="tabs wytabs noprint">'+it.map(function(x){return '<button data-wyt="'+x[0]+'" class="'+(t===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function hasReports(d){return d&&(d.oceny||d.frekwencja||d.uwagi||d.zagrozenia)}
 function wyRender(){
+  if(WY.tab==="analiza"&&WY.dane?.klasyfikacja&&!hasReports(WY.dane))WY.tab="klasyfikacja";
   WY.charts.forEach(function(c){try{c.destroy()}catch(e){}});WY.charts=[];
   var out=$("#wy-out");if(!out)return;
-  out.innerHTML=wyTabs()+'<div id="wy-main"></div>';
+  const report=WY.dane?.klasyfikacja;
+  const gaps=report&&WY.tab!=="klasyfikacja"?gradeGaps(report):null;
+  const warning=gaps&&(gaps.count||gaps.review.length||gaps.empty.length)?'<button class="gapLink noprint" data-wyt="klasyfikacja">'+(gaps.count?'Brakujące oceny klasyfikacyjne: '+gaps.count:'Sprawdź puste przedmioty')+' · Zobacz zestawienie →</button>':"";
+  out.innerHTML=warning+wyTabs()+'<div id="wy-main"></div>';
   $$("[data-wyt]").forEach(function(b){b.onclick=function(){WY.tab=b.dataset.wyt;wyRender()}});
-  var t=WY.tab||"analiza";if(t==="listy")return wyListy();if(t==="konta")return wyKonta();wyAnaliza();
+  var t=WY.tab||"analiza";if(t==="klasyfikacja")return showClassification();if(t==="narzedzia")return classTools();if(t==="listy")return wyListy();wyAnaliza();
 }
-function wyUczniowie(){if(!WY.dane)return [];return wyStats(WY.dane).uczniowie.map(function(u){return {nr:u.nr,kto:u.kto}})}
+function wyUczniowie(){if(!WY.dane)return [];return (WY.dane.klasyfikacja?.students||wyStats(WY.dane).uczniowie).map(function(u){return {nr:u.nr,kto:u.kto}})}
 function wyId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function wyListy(){
   var m=$("#wy-main"),L=WY.listy||[],cur=L.filter(function(x){return x.id===WY.lista})[0];
   if(cur) return wyListaView(cur);
   var prog=function(l){var n=l.uczniowie.length*l.kolumny.length,z=0;l.uczniowie.forEach(function(u){l.kolumny.forEach(function(c){if(l.z[u.nr+":"+c.id])z++})});return {z:z,n:n}};
-  m.innerHTML='<div class="panel wyls"><div class="wylsh"><div><h2>Checklisty</h2><p class="note">Listy typu „kto oddał zgodę”, „kto wpłacił”, „kto przyniósł dokument”. '+(wyLocalAvailable()?"Zapisują się w tej przeglądarce.":"Zapisują się w Twoim arkuszu Google i są widoczne tylko na Twoim koncie.")+'</p></div><button class="btn" id="wl-new">+ Nowa lista</button></div>'+
+  m.innerHTML='<div class="panel wyls"><div class="wylsh"><div><h2>Checklisty</h2><p class="note">Listy typu „kto oddał zgodę”, „kto wpłacił”, „kto przyniósł dokument”. '+(wyLocalAvailable()?"Zapisują się w tej przeglądarce.":"Zapis jest zablokowany.")+'</p></div><button class="btn" id="wl-new">+ Nowa lista</button></div>'+
    '<div id="wl-form"></div>'+
    (L.length?'<div class="wlgrid">'+L.slice().sort(function(a,b){return (b.utworzono||"").localeCompare(a.utworzono||"")}).map(function(l){var p=prog(l),pc=p.n?Math.round(p.z*100/p.n):0,brak=l.uczniowie.filter(function(u){return l.kolumny.some(function(c){return !l.z[u.nr+":"+c.id]})}).length;
      return '<button class="wlc" data-wl="'+esc(l.id)+'"><b>'+esc(l.nazwa)+'</b><span class="note">'+l.kolumny.length+' '+odm(l.kolumny.length,"punkt","punkty","punktów")+' · '+l.uczniowie.length+' '+odm(l.uczniowie.length,"uczeń","uczniów","uczniów")+(l.termin?' · termin '+esc(new Date(l.termin).toLocaleDateString("pl-PL")):'')+'</span><span class="wlbar"><i style="width:'+pc+'%"></i></span><span class="wlst">'+(brak?'<em>brakuje u '+brak+'</em>':'<em class="ok">komplet ✓</em>')+' · '+pc+'%</span></button>'}).join("")+'</div>':'<div class="empty">Nie masz jeszcze żadnej listy. Kliknij „+ Nowa lista”.</div>')+'</div>';
@@ -1782,32 +2466,7 @@ function wyListaView(l){
     wyApi({akcja:"usunListe",id:l.id}).then(function(){WY.listy=WY.listy.filter(function(x){return x.id!==l.id});WY.lista=null;wyRender()}).catch(function(e){setStatus($("#wl-save"),e.message,false)})};
   $("#wl-pr").onclick=function(){window.print()};
 }
-function wyKonta(){
-  var m=$("#wy-main"),K=WY.konto||{};
-  if(!K.admin){
-    m.innerHTML='<div class="panel"><h2>Moje konto</h2><p>Zalogowano jako <b>'+esc(K.nazwa)+'</b> (login: <code>'+esc(K.login)+'</code>). Twoje dane klasy i checklisty widzisz tylko Ty i administrator arkusza.</p><h3>Zmiana hasła</h3><div class="toolbar"><input type="password" id="kh-n" placeholder="nowe hasło (min. 10 znaków)" autocomplete="new-password" style="max-width:260px"><input type="password" id="kh-n2" placeholder="powtórz hasło" autocomplete="new-password" style="max-width:200px"><button class="btn" id="kh-go">Zmień hasło</button><span class="status" id="kh-st"></span></div></div>';
-    $("#kh-go").onclick=function(){var a=$("#kh-n").value,b=$("#kh-n2").value;if(a.length<10)return setStatus($("#kh-st"),"Hasło musi mieć co najmniej 10 znaków.",false);if(a!==b)return setStatus($("#kh-st"),"Hasła się różnią.",false);
-      wyApi({akcja:"konto",co:"mojeHaslo",nowe:a}).then(function(){SEC.h=a;$("#kh-n").value=$("#kh-n2").value="";setStatus($("#kh-st"),"Hasło zmienione.",true)}).catch(function(e){setStatus($("#kh-st"),e.message,false)})};
-    return;
-  }
-  var L=WY.konta||[];
-  m.innerHTML='<div class="panel"><h2>Konta wychowawców</h2><p class="note">Każdy wychowawca loguje się w tym panelu swoim loginem i hasłem. Widzi tylko swoją klasę (wgrane zestawienia, wykresy, kartki dla rodziców) i swoje checklisty. Nie ma dostępu do wyników egzaminów ani do innych kont. Ty logujesz się jak dotąd – samym hasłem, bez loginu.</p>'+
-   '<div class="form kform"><div class="row2"><div class="field"><label>Imię i nazwisko / klasa</label><input type="text" id="kn-n" maxlength="80" placeholder="np. Anna Kowalska – 2TM"></div><div class="field"><label>Login</label><input type="text" id="kn-l" maxlength="30" placeholder="np. akowalska" autocapitalize="off"></div></div>'+
-   '<div class="field"><label>Hasło startowe (min. 10 znaków) – przekaż je wychowawcy, może je potem zmienić</label><div class="toolbar" style="margin:0"><input type="text" id="kn-h" maxlength="60" style="max-width:280px;font-family:var(--mono)" autocomplete="off"><button class="btn ghost sm" id="kn-gen" type="button">Wygeneruj</button></div></div>'+
-   '<div class="toolbar" style="margin:0"><button class="btn" id="kn-go">Utwórz konto</button><span class="status" id="kn-st"></span></div></div>'+
-   (L.length?'<div class="wytw" style="margin-top:16px"><table class="wyt"><thead><tr><th>Wychowawca</th><th>Login</th><th>Utworzono</th><th></th></tr></thead><tbody>'+L.map(function(k){return '<tr><td><b>'+esc(k.nazwa)+'</b></td><td><code>'+esc(k.login)+'</code></td><td>'+esc(k.utworzono?new Date(k.utworzono).toLocaleDateString("pl-PL"):"")+'</td><td class="kact"><button class="btn ghost sm" data-kh="'+esc(k.login)+'">Nowe hasło</button><button class="btn ghost sm" data-kd="'+esc(k.login)+'">Usuń</button></td></tr>'}).join("")+'</tbody></table></div>':'<p class="note" style="margin-top:14px">Nie ma jeszcze kont wychowawców.</p>')+'</div>';
-  var gen=function(){var a="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint32Array(14),s="";crypto.getRandomValues(r);for(var i=0;i<14;i++)s+=a[r[i]%a.length];return s.slice(0,5)+"-"+s.slice(5,10)+"-"+s.slice(10)};
-  $("#kn-gen").onclick=function(){$("#kn-h").value=gen()};$("#kn-h").value=gen();
-  $("#kn-n").oninput=function(){var l=$("#kn-l");if(l.dataset.t)return;var p=this.value.split(/[–-]/)[0].trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l").split(/\s+/).filter(Boolean);l.value=p.length>1?(p[0][0]+p[p.length-1]).replace(/[^a-z0-9._-]/g,""):(p[0]||"").replace(/[^a-z0-9._-]/g,"")};
-  $("#kn-l").oninput=function(){this.dataset.t=1};
-  $("#kn-go").onclick=function(){var b=this,l=$("#kn-l").value.trim().toLowerCase(),h=$("#kn-h").value;
-    if(!/^[a-z0-9._-]{3,30}$/.test(l))return setStatus($("#kn-st"),"Login: 3–30 znaków (małe litery, cyfry, kropka, myślnik).",false);if(h.length<10)return setStatus($("#kn-st"),"Hasło musi mieć co najmniej 10 znaków.",false);
-    b.disabled=true;wyApi({akcja:"konto",co:"dodaj",cel:l,nazwa:$("#kn-n").value.trim(),nowe:h}).then(function(r){WY.konta=r.konta;wyKonta();setStatus($("#kn-st"),"Utworzono konto „"+l+"”. Hasło: "+h+" – przekaż je wychowawcy.",true)}).catch(function(e){b.disabled=false;setStatus($("#kn-st"),e.message,false)})};
-  $$("[data-kd]").forEach(function(b){b.onclick=function(){if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Usunąć z danymi?";b.classList.add("danger");return}
-    b.disabled=true;wyApi({akcja:"konto",co:"usun",cel:b.dataset.kd}).then(function(r){WY.konta=r.konta;wyKonta()}).catch(function(e){alertSt(e)})}});
-  $$("[data-kh]").forEach(function(b){b.onclick=function(){var h=gen();b.disabled=true;wyApi({akcja:"konto",co:"haslo",cel:b.dataset.kh,nowe:h}).then(function(){wyKonta();setStatus($("#kn-st"),"Nowe hasło dla „"+b.dataset.kh+"”: "+h+" – przekaż je wychowawcy.",true)}).catch(function(e){b.disabled=false;alertSt(e)})}});
-  function alertSt(e){setStatus($("#kn-st"),e.message,false)}
-}
+
 /* --- panel wychowawcy: widok --- */
 var WY={dane:null,zapisano:"",rodzice:false,charts:[],sort:"nr"};
 var WY_C={blue:"#2b66ae",orange:"#f47230",aqua:"#19a7b8",yellow:"#f2a600",crit:"#dc3c3d",warn:"#fbb315",good:"#0aac23",ink:"#191919",ink2:"#666666",grid:"#ececec"};
@@ -1854,34 +2513,15 @@ function wyOpenLocal(){
     WY.tab="analiza";WY.lista=null;
     wyRender();
   }).catch(function(e){if(out.isConnected)out.textContent=e.message||"Nie udało się wczytać panelu."});
-  confirmBtn($("#wy-local-clear"),function(){
-    try{localStorage.removeItem(teacherDataKey())}
-    catch(e){return setStatus($("#wy-local-status"),"Nie udało się usunąć danych.",false)}
-    if(teacherAccount)route(false);else wychowawcaView();
-  });
+
 }
 function wychowawcaView(){
+  if(!activeVault(vault))return teacherOnlineView(false);
   hero(false);
   secClear();
   app().innerHTML='<div class="zspm">'+crumb([["Panel wychowawcy"]])+'<div class="zsband"><div class="zslogo"><img class="school-logo" src="assets/logo-zspm.png" alt="ZSPM Katowice im. Armii Krajowej" width="100" height="58"></div><div class="zstxt"><h1>Panel wychowawcy</h1><p id="wy-sub">Analiza klasy na podstawie zestawień z dziennika. Strona tylko dla wychowawcy.</p></div></div>'+
-   (S.config.egzaminUrl||wyLocalAvailable()?'<div class="toolbar noprint"><a class="btn ghost" href="#kalendarz">Kalendarz wychowawcy</a></div>':"")+
-   (S.config.egzaminUrl&&!wyLocalAvailable()?'<div class="toolbar wtool noprint"><input type="text" id="wy-l" placeholder="Login (konto główne: puste)" autocomplete="username" autocapitalize="off" maxlength="30" style="max-width:220px"><input type="password" id="wy-h" placeholder="Hasło" autocomplete="off" value="" style="max-width:240px"><button class="btn" id="wy-go">Otwórz panel</button><span class="status" id="wy-st"></span></div>'+secBar("wy-sec","Panel otwarty").replace('class="secbar','style="display:none" class="secbar')+'<div id="wy-out"></div>':(wyLocalAvailable()?'<div class="panel noprint" style="margin-bottom:var(--space-section)"><h2>Dane na tym urządzeniu</h2><p>Dane klasy i checklisty zapisują się w tej przeglądarce. Dostęp do nich ma osoba korzystająca z tego samego profilu przeglądarki.</p><div class="toolbar"><button class="btn ghost" id="wy-local-clear">Wyczyść dane panelu</button><span class="status" id="wy-local-status"></span></div></div><div id="wy-out">Wczytywanie panelu…</div>':'<div class="empty">Panel działa lokalnie lub po połączeniu z własnym arkuszem Google.</div>'))+'<div class="zsfoot">Zespół Szkół Poligraficzno-Mechanicznych im. Armii Krajowej w Katowicach · Technikum nr 18</div></div>';
-  if(wyLocalAvailable())return wyOpenLocal();
-  var go=$("#wy-go");if(!go)return;
-  go.onclick=function(){
-    var h=$("#wy-h").value,lg=$("#wy-l").value.trim().toLowerCase();if(!h)return setStatus($("#wy-st"),"Wpisz hasło.",false);
-    $("#wy-h").value="";setStatus($("#wy-st"),"Wczytywanie…");
-    Promise.all([wyLibs(false),schoolApi({akcja:"odczyt",co:"klasa",login:lg,haslo:h})]).then(function(x){var r=x[1];
-      if(!r.ok) throw new Error(/egzamin/i.test(r.blad||"")?"Skrypt Google jest w starej wersji — zaktualizuj go.":(r.blad||"Błąd"));
-      if(r.dane===undefined&&r.info) throw new Error("Skrypt Google jest w starej wersji — zaktualizuj go.");
-      if(!r.konto) throw new Error(lg?"Skrypt Google jest w starej wersji — konta wychowawców wymagają wersji 8.":"Skrypt Google jest w starej wersji — zaktualizuj go do wersji 8.");
-      secSet(h,wyLock);SEC.l=lg;WY.dane=r.dane;WY.zapisano=r.zapisano||"";WY.konto=r.konto;WY.listy=r.listy||[];WY.konta=r.konta||[];WY.tab="analiza";WY.lista=null;setStatus($("#wy-st"),"",true);$("#wy-l").value="";
-      $(".wtool").style.display="none";var sb=$("#wy-sec");if(sb){sb.style.display="";sb.querySelector("span").textContent="🔓 "+r.konto.nazwa+(r.konto.login?" ("+r.konto.login+")":"")+" · hasło nie jest zapamiętywane, panel zablokuje się sam po 20 min";sb.querySelector("button").onclick=wyLock}
-      var ft=$(".zsfoot");if(ft&&!r.konto.admin)ft.textContent="Zespół Szkół Poligraficzno-Mechanicznych im. Armii Krajowej w Katowicach · Technikum nr 18 · "+r.konto.nazwa;
-      wyRender();
-    }).catch(function(e){setStatus($("#wy-st"),e.message||"Nie udało się wczytać.",false)});
-  };
-  $("#wy-h").onkeydown=function(e){if(e.key==="Enter")go.click()};
+   '<div class="toolbar noprint"><a class="btn ghost" href="#kalendarz">Kalendarz wychowawcy</a></div><div id="wy-out">Wczytywanie panelu…</div></div>';
+  return wyOpenLocal();
 }
 function wyLock(render){secClear();WY.dane=null;WY.konto=null;WY.listy=[];WY.konta=[];WY.lista=null;WY.charts.forEach(function(c){try{c.destroy()}catch(e){}});WY.charts=[];if(render!==false&&location.hash==="#wychowawca")wychowawcaView()}
 
@@ -1907,7 +2547,7 @@ function kalOglLoad(force){
   var url=S.config&&S.config.egzaminUrl;if(!url)return;
   if(!force){try{var c=JSON.parse(sessionStorage.getItem("pz-kogl")||"null");if(c&&Date.now()-c.t<300000){KOGL.lista=kalOglMap(c.l);return}}catch(e){}}
   if(KOGL.p)return;
-  KOGL.p=fetch(url+"?akcja=ogloszenia").then(function(r){return r.json()}).then(function(r){
+  KOGL.p=googlePost({akcja:"ogloszenia"}).then(function(r){return r.json()}).then(function(r){
     KOGL.p=null;if(!r||!r.ok||!Array.isArray(r.ogl))return;
     try{sessionStorage.setItem("pz-kogl",JSON.stringify({t:Date.now(),l:r.ogl}))}catch(e){}
     var prev=JSON.stringify(KOGL.lista);KOGL.lista=kalOglMap(r.ogl);
@@ -1959,26 +2599,11 @@ function kalMapa(od,dd){
 function kalGodz(e){return e.od?(e.od+(e["do"]?"–"+e["do"]:"")):"cały dzień"}
 function kalDzienTxt(s){var d=kalPd(s);return ["Niedziela","Poniedziałek","Wtorek","Środa","Czwartek","Piątek","Sobota"][d.getDay()]+", "+d.getDate()+" "+["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sierpnia","września","października","listopada","grudnia"][d.getMonth()]+" "+d.getFullYear()}
 function kalendarzView(){
+  if(!activeVault(vault))return teacherOnlineView(true);
   hero(false);secClear();KAL.wyd=[];KAL.konto=null;
   var t=new Date();KAL.y=t.getFullYear();KAL.m=t.getMonth();KAL.widok=window.innerWidth<720?"lista":"miesiac";
-  app().innerHTML=crumb([["Wychowawca","wychowawca"],["Kalendarz"]])+'<div class="subhead" style="--c:#33689e"><div class="ico">'+KAL_ICO+'</div><div class="grow"><h1>Kalendarz</h1><p>'+(wyLocalAvailable()?"Wydarzenia zapisują się w tej przeglądarce.":"Zaloguj się, aby otworzyć swój kalendarz w arkuszu Google.")+'</p></div></div>'+
-   (S.config.egzaminUrl&&!wyLocalAvailable()?'<div class="toolbar wtool ktool noprint"><input type="text" id="kal-l" placeholder="Login (konto główne: puste)" autocomplete="username" autocapitalize="off" maxlength="30" style="width:250px;max-width:100%"><input type="password" id="kal-h" placeholder="Hasło" autocomplete="off" style="max-width:240px"><button class="btn" id="kal-go">Otwórz kalendarz</button><span class="status" id="kal-st"></span></div>'+secBar("kal-sec","Kalendarz otwarty").replace('class="secbar','style="display:none" class="secbar')+'<div id="kal-out"></div>':(wyLocalAvailable()?'<div id="kal-out"></div>':'<div class="empty">Kalendarz wymaga lokalnej kopii lub własnego arkusza Google.</div>'));
-  if(wyLocalAvailable()){
-    KAL.wyd=wyLocalData().wyd;KAL.konto={nazwa:"Tryb lokalny"};return kalRender();
-  }
-  var go=$("#kal-go");if(!go)return;
-  go.onclick=function(){
-    var h=$("#kal-h").value,lg=$("#kal-l").value.trim().toLowerCase();if(!h)return setStatus($("#kal-st"),"Wpisz hasło.",false);
-    $("#kal-h").value="";setStatus($("#kal-st"),"Wczytywanie…");
-    schoolApi({akcja:"odczyt",co:"kalendarz",login:lg,haslo:h}).then(function(r){
-      if(!r.ok)throw new Error(r.blad||"Błąd");
-      if(!r.konto||!r.wyd)throw new Error("Skrypt Google jest w starej wersji — kalendarz wymaga wersji 11.");
-      secSet(h,kalLock);SEC.l=lg;KAL.wyd=r.wyd;KAL.konto=r.konto;setStatus($("#kal-st"),"",true);$("#kal-l").value="";
-      $(".ktool").style.display="none";var sb=$("#kal-sec");sb.style.display="";sb.querySelector("span").textContent="🔓 "+r.konto.nazwa+(r.konto.login?" ("+r.konto.login+")":"")+" · hasło nie jest zapamiętywane, kalendarz zablokuje się sam po 20 min";sb.querySelector("button").onclick=kalLock;
-      kalRender();
-    }).catch(function(e){setStatus($("#kal-st"),e.message||"Nie udało się wczytać.",false)});
-  };
-  $("#kal-h").onkeydown=function(e){if(e.key==="Enter")go.click()};
+  app().innerHTML=crumb([["Wychowawca","wychowawca"],["Kalendarz"]])+'<div class="subhead" style="--c:#33689e"><div class="ico">'+KAL_ICO+'</div><div class="grow"><h1>Kalendarz</h1><p>Wydarzenia są szyfrowane w tej przeglądarce.</p></div></div><div id="kal-out"></div>';
+  KAL.wyd=wyLocalData().wyd;KAL.konto={nazwa:"Tryb lokalny"};return kalRender();
 }
 function kalLock(render){secClear();KAL.wyd=[];KAL.konto=null;var o=$(".kmod");if(o)o.remove();if(render!==false&&location.hash==="#kalendarz")kalendarzView()}
 function kalRender(){
@@ -2094,28 +2719,29 @@ function secSet(h,onLock){SEC.h=h;clearTimeout(SEC.t);SEC.t=setTimeout(function(
 function secBar(id,txt){return '<div class="secbar noprint" id="'+id+'"><span>🔓 '+txt+' · hasło nie jest zapamiętywane, panel zablokuje się sam po 20 min</span><button class="btn ghost sm" type="button">Zablokuj</button></div>'}
 
 var WY_PLIKI=[
+ {k:"klasyfikacja",n:"Zestawienie klasyfikacji",f:"ZestawienieKlasyfikacja.xlsx",a:"Okres klasyfikacyjny",p:"oddział i okres klasyfikacyjny",w:"oceny, zachowanie, średnie uczniów i przedmiotów, frekwencja oraz spóźnienia"},
  {k:"oceny",n:"Zestawienie ocen cząstkowych uczniów według przedmiotów",f:"ZestawienieROCUczniowiePrzedmioty.xlsx",a:"ZestROCUcznPrzedmioty",p:"okres klasyfikacyjny (np. Semestr 1), dziennik Twojej klasy, zaznaczone wszystkie przedmioty",w:"średnia klasy, średnie według przedmiotów, rozkład ocen 1–6, średnie uczniów w tabeli"},
  {k:"frekwencja",n:"Zestawienie frekwencji na lekcjach przedmiotów",f:"ZestawienieFrekwencjeNaLekcjachPrzedmiotow.xlsx",a:"Frekwencja oddziałów",p:"rok szkolny, badany okres od 1 września do dziś, dziennik klasy, wszystkie przedmioty, z podziałem na uczniów (w pliku musi być kolumna „Uczeń, nr w dzienniku”, a nie tylko jeden wiersz z całym oddziałem)",w:"frekwencja klasy i według przedmiotów, struktura obecności, godziny nieusprawiedliwione, spóźnienia, kolumna „Frekwencja < 50%”"},
  {k:"zagrozenia",n:"Zestawienie przewidywanych ocen niedostatecznych",f:"ZestawieniePrzewidywaneOcenyNiedostateczne.xlsx",a:"Oceny Niedostateczne",p:"okres klasyfikacyjny, dziennik klasy, wszystkie przedmioty",w:"liczba uczniów z zagrożeniem, zagrożenia według przedmiotów i na ucznia, kolumna „Zagrożenia”"},
  {k:"uwagi",n:"Wykaz pochwał i uwag",f:"Wykaz_uwag_pochwał.xlsx",a:"Wykaz pochwał i uwag",p:"dziennik klasy, ten sam okres co frekwencja",w:"lista uwag i pochwał pod tabelą (plik nieobowiązkowy)"}];
 function wySciaga(){
   var D=WY.dane||{};
-  return '<details class="panel wysc noprint"><summary><b>📋 Ściągawka – jakie pliki pobrać z dziennika</b> <span class="note">— 4 zestawienia w formacie Excel</span></summary>'+
+  return '<details class="panel wysc noprint"><summary><b>📋 Ściągawka – jakie pliki pobrać z dziennika</b> <span class="note">— 5 zestawień w formacie Excel</span></summary>'+
    '<ol class="wysl">'+WY_PLIKI.map(function(x,i){var ok=D[x.k]!==undefined&&!(x.k==="uwagi"&&!D.uwagi);
      return '<li><div class="wyst"><b>'+esc(x.n)+'</b>'+(WY.dane?(ok?'<span class="wyok">✓ wczytane</span>':'<span class="wyno">brak</span>'):'')+'</div>'+
       '<div class="wysg"><span>Plik z dziennika</span><code>'+esc(x.f)+'</code><span>Ustaw w dzienniku</span><em>'+esc(x.p)+'</em><span>Daje w panelu</span><em>'+esc(x.w)+'</em></div></li>'}).join("")+'</ol>'+
    '<div class="wytips"><b>Jak to zrobić</b><ul>'+
     '<li>W dzienniku elektronicznym otwórz zestawienia, wybierz każde z powyższych, ustaw parametry i zapisz wynik jako <b>Excel (.xlsx)</b>. Nazwy zestawień w dzienniku mogą się minimalnie różnić – ważna jest zawartość pliku.</li>'+
     '<li>Nie zmieniaj plików w Excelu (nazw arkuszy, kolumn, wierszy). Nazwę pliku możesz zmienić – panel rozpoznaje plik po nazwie arkusza (np. <code>Frekwencja oddziałów</code>).</li>'+
-    '<li>Zaznacz <b>wszystkie pliki naraz</b> w polu „Wczytaj zestawienia z dziennika” i kliknij <b>'+(wyLocalAvailable()?"Zapisz lokalnie i pokaż analizę":"Zapisz w arkuszu i pokaż analizę")+'</b>. Panel pokaże, co rozpoznał w każdym pliku.</li>'+
+    '<li>Wybierz plik lub kilka raportów tej samej klasy. Sprawdź podgląd i zatwierdź zapis.</li>'+
     '<li>Możesz wgrać też pojedynczy plik – podmieni tylko swoją część (np. sama nowa frekwencja), reszta zostanie.</li>'+
     '<li>Przy nowym okresie (np. semestr 2) wgraj komplet, żeby nie mieszać danych z dwóch okresów.</li>'+
     '<li>Kiedy aktualizować: przed radą klasyfikacyjną, wywiadówką i rozmową z dyrekcją.</li></ul></div></details>';
 }
 function wyUpload(){
-  return '<details class="panel wyup noprint" '+(WY.dane?'':'open')+'><summary><b>Wczytaj zestawienia z dziennika</b> <span class="note">— pliki .xlsx: rozkład ocen, frekwencja, przewidywane oceny niedostateczne, uwagi i pochwały</span></summary>'+
-   '<p class="note">Wybierz pliki Excel wyeksportowane z dziennika. Przed zapisem zobaczysz, które zestawienia udało się rozpoznać. Dane zostaną zapisane zgodnie z wybranym trybem: lokalnie w tej przeglądarce lub w Twoim arkuszu Google.</p>'+
-   '<input type="file" id="wy-f" multiple accept=".xlsx,.xls"><div id="wy-prev"></div></details>';
+  return '<details class="panel wyup noprint" '+(WY.dane?'':'open')+'><summary><b>Wczytaj zestawienia z dziennika</b> <span class="note">— pliki .xlsx: klasyfikacja, rozkład ocen, frekwencja, przewidywane oceny niedostateczne, uwagi i pochwały</span></summary>'+
+   '<p class="note">Wybierz ZestawienieKlasyfikacja.xlsx lub inne raporty z dziennika. Po wyborze pliku zobaczysz podgląd. '+(wyLocalAvailable()?'Zapis w tej przeglądarce wymaga potwierdzenia.':'Odblokuj dane przed zapisem.')+'</p>'+
+   '<input type="file" id="wy-f" multiple accept=".xlsx,.xls"><div id="wy-prev" aria-live="polite"></div></details>';
 }
 function wyAnaliza(){
   var out=$("#wy-main");if(!out)return;var D=WY.dane;
@@ -2280,20 +2906,27 @@ function wyTable(S){
 function wyBindUpload(){
   var f=$("#wy-f");if(!f)return;
   f.onchange=function(){
-    var files=[].slice.call(f.files);if(!files.length)return;var pv=$("#wy-prev");pv.innerHTML='<p class="note">Wczytywanie plików…</p>';
-    wyLibs(true).then(function(){return Promise.all(files.map(function(fl){return fl.arrayBuffer().then(function(b){return {n:fl.name,p:wyParse(XLSX.read(b,{type:"array"}))}})}))}).then(function(res){
-      var nowe=WY.dane||{},opis=[], rozpoznano=false;
+    var files=[].slice.call(f.files);if(!files.length)return;const token=f.batch=(f.batch||0)+1;var pv=$("#wy-prev");if(files.length>10||files.some(file=>file.size>20*1024*1024||!/[.](xls|xlsx)$/i.test(file.name))){pv.textContent="Wybierz do 10 plików XLS lub XLSX, każdy do 20 MB.";return}pv.innerHTML='<p class="note">Wczytywanie plików…</p>';
+    wyLibs(true).then(function(){return Promise.all(files.map(function(fl){return fl.arrayBuffer().then(function(b){return {n:fl.name,p:wyParse(XLSX.read(b,{type:"array",cellStyles:true,sheetStubs:true}))}})}))}).then(function(res){
+      if(!pv.isConnected||token!==f.batch)return;var nowe=WY.dane||{},opis=[], rozpoznano=false;
       res.forEach(function(r){var fb=r.p.frekwencjaBlad;delete r.p.frekwencjaBlad;var k=Object.keys(r.p).filter(function(x){return x!=="meta"});
         if(fb){opis.push('<li><b>'+esc(r.n)+'</b> — <span style="color:#a3301f">to zestawienie frekwencji zawiera tylko podsumowanie całego oddziału, bez listy uczniów. Wygeneruj je w dzienniku ponownie z podziałem na uczniów (w pliku musi być kolumna „Uczeń, nr w dzienniku”). Ten plik nie zostanie użyty.</span></li>');return}if(k.length){rozpoznano=true;nowe=wyMerge(nowe,r.p)}
-        opis.push('<li><b>'+esc(r.n)+'</b> — '+(k.length?k.map(function(x){var v=r.p[x];return x==="oceny"?"rozkład ocen ("+Object.keys(v.uczniowie).length+" uczniów)":x==="frekwencja"?"frekwencja ("+Object.keys(v.uczniowie).length+" uczniów)":x==="zagrozenia"?"przewidywane oceny niedostateczne ("+Object.keys(v).length+" uczniów)":"uwagi i pochwały ("+v.length+")"}).join(", "):'<span style="color:#a3301f">nie rozpoznano zestawienia</span>')+'</li>')});
-      pv.innerHTML='<ul class="wyl">'+opis.join("")+'</ul>'+(rozpoznano?'<div class="toolbar" style="margin:var(--space-group) 0 0"><button class="btn" id="wy-save">'+(wyLocalAvailable()?"Zapisz lokalnie i pokaż analizę":"Zapisz w arkuszu i pokaż analizę")+'</button><span class="status" id="wy-sst"></span></div>':"");
+        opis.push('<li><b>'+esc(r.n)+'</b> — '+(k.length?k.map(function(x){var v=r.p[x];return x==="klasyfikacja"?"klasyfikacja ("+v.students.length+" uczniów)":x==="oceny"?"rozkład ocen ("+Object.keys(v.uczniowie).length+" uczniów)":x==="frekwencja"?"frekwencja ("+Object.keys(v.uczniowie).length+" uczniów)":x==="zagrozenia"?"przewidywane oceny niedostateczne ("+Object.keys(v).length+" uczniów)":"uwagi i pochwały ("+v.length+")"}).join(", "):'<span style="color:#a3301f">nie rozpoznano zestawienia</span>')+'</li>')});
+      pv.innerHTML='<ul class="wyl">'+opis.join("")+'</ul>'+(rozpoznano?'<div class="toolbar" style="margin:var(--space-group) 0 0"><button class="btn" id="wy-save">'+(wyLocalAvailable()?"Zapisz lokalnie i pokaż analizę":"Odblokuj zapis")+'</button><span class="status" id="wy-sst"></span></div>':"");
       if(!rozpoznano)return;
-      $("#wy-save").onclick=function(){var b=this;b.disabled=true;setStatus($("#wy-sst"),"Zapisywanie…");
-        wyApi({akcja:"zapiszKlase",dane:wyLocalAvailable()?nowe:JSON.stringify(nowe)}).then(function(r){
-          if(!r.ok) throw new Error(/egzamin|imienia/i.test(r.blad||"")?"Skrypt Google jest w starej wersji — zaktualizuj go.":(r.blad||"Błąd zapisu"));
-          WY.dane=nowe;WY.zapisano=new Date().toISOString();wyRender();
-        }).catch(function(e){b.disabled=false;setStatus($("#wy-sst"),e.message,false)})};
-    }).catch(function(e){pv.innerHTML='<p class="note" style="color:#a3301f">'+esc(e.message||"Nie udało się odczytać plików.")+'</p>'});
+      const incoming=res.filter(r=>r.p.klasyfikacja);
+      if(incoming.length>1){pv.textContent="Wybierz tylko jedno zestawienie klasyfikacji.";return}
+      if(incoming.length){
+        pv.insertAdjacentHTML("beforeend",classSummary(nowe.klasyfikacja,true));
+        const old=WY.dane?.klasyfikacja;
+        if(old)pv.insertAdjacentHTML("afterbegin",'<p>Po zapisaniu nowa klasyfikacja zastąpi poprzednie zestawienie.</p>');
+      }
+      $("#wy-save").onclick=function(){var b=this;b.disabled=true;f.disabled=true;setStatus($("#wy-sst"),"Zapisywanie…");
+        wyApi({akcja:"zapiszKlase",dane:nowe}).then(function(r){
+          if(!r.ok)throw Error("Błąd zapisu.");
+          if(!pv.isConnected||token!==f.batch)return;WY.tab=incoming.length||!hasReports(nowe)?"klasyfikacja":"analiza";WY.dane=nowe;WY.zapisano=new Date().toISOString();wyRender();
+        }).catch(function(e){b.disabled=false;f.disabled=false;setStatus($("#wy-sst"),e.message,false)})};
+    }).catch(function(e){if(token!==f.batch)return;pv.innerHTML='<p class="note" style="color:#a3301f">'+esc(e.message||"Nie udało się odczytać plików.")+'</p>'});
   };
 }
 
@@ -2317,7 +2950,7 @@ function kontaktView(){
     if(d.tresc.length<5) return setStatus($("#k-st"),"Wpisz treść wiadomości.",false);
     if(d.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) return setStatus($("#k-st"),"Sprawdź adres e-mail.",false);
     go.disabled=true;setStatus($("#k-st"),"Wysyłanie…");
-    fetch(S.config.egzaminUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(r){
+    googlePost(d).then(function(r){return r.json()}).then(function(r){
       if(!r.ok) throw new Error(/egzamin|imienia/i.test(r.blad||"")?"Formularz nie jest jeszcze aktywny. Spróbuj później.":(r.blad||"Nie udało się wysłać."));
       $(".kontakt .panel").innerHTML='<div class="ksent"><div class="bico" style="--c:#2f9e5b">'+ICON_MAIL+'</div><h2>Wiadomość wysłana</h2><p class="note">Dziękuję! Wiadomość trafiła do nauczyciela'+(d.email?', odpowiedź przyjdzie na adres '+esc(d.email):'')+'.</p><div class="toolbar" style="justify-content:center;margin:14px 0 0"><a class="btn ghost" href="#start">Strona główna</a><button class="btn ghost" id="k-again">Napisz kolejną</button></div></div>';
       $("#k-again").onclick=kontaktView;
@@ -2889,12 +3522,13 @@ function cfgAdmin(){
    '<div class="field"><label>Nagłówek strony głównej</label><input type="text" id="c-h" value="'+esc(c.heroTytul)+'"></div>'+
    '<div class="field"><label>Tekst powitalny</label><textarea id="c-o">'+esc(c.heroOpis)+'</textarea></div>'+
    '<div class="field"><label>Adres strony dla uczniów</label><input type="text" id="c-a" value="'+esc(c.adresStrony)+'"><div class="hint">Używany do otwierania plików, gdy są przechowywane pod innym adresem.</div></div>'+
-   '<div class="field"><label>Adres panelu wychowawcy (Google Apps Script)</label><input type="text" id="c-e" value="'+esc(c.egzaminUrl||"")+'" placeholder="https://script.google.com/macros/s/…/exec"><div class="hint">Wklej adres własnego wdrożenia zakończony /exec. Puste pole uruchamia tryb lokalny w tej przeglądarce.</div></div>'+
+   '<div class="field"><label>Opcjonalny Apps Script do egzaminów i kontaktu</label><input type="text" id="c-e" value="'+esc(c.egzaminUrl||"")+'" placeholder="https://script.google.com/macros/s/…/exec"><div class="hint">Tylko zaufane wdrożenie z obsługą POST. Dane klas i kalendarza nie są tu wysyłane.</div></div>'+
    '<div class="field"><label>Stopka</label><input type="text" id="c-s" value="'+esc(c.stopka)+'"></div>'+
    '<div class="field"><label>Progi ocen w testach i kartach oceniania (% punktów)</label><div class="optrow">'+["bdb","db","dst","dop"].map(function(l,i){return '<span class="mono">'+l+' ≥</span><input type="number" id="c-pr'+i+'" value="'+c.progi[i]+'" style="width:70px;border:1px solid var(--line);border-radius:5px;padding:7px">'}).join("")+'</div><div class="hint">Poniżej progu „dop” — niedostateczny.</div></div>'+
    '</div><div class="stickybar"><button class="btn" id="c-save">Zapisz ustawienia</button><span class="status" id="c-st"></span></div>';
   $("#c-save").onclick=async function(){
     var nc=clone(S.config);nc.tytul=$("#c-t").value.trim()||DEFAULT_CONFIG.tytul;nc.podtytul=$("#c-p").value.trim();nc.heroTag=$("#c-g").value.trim();nc.heroTytul=$("#c-h").value.trim();nc.heroOpis=$("#c-o").value.trim();nc.stopka=$("#c-s").value.trim();nc.adresStrony=$("#c-a").value.trim();nc.egzaminUrl=$("#c-e").value.trim();
+    if(nc.egzaminUrl&&!googleEndpoint(nc.egzaminUrl))return alert("Wymagany adres HTTPS wdrożenia Google Apps Script zakończony /exec, bez parametrów.");
     nc.progi=[0,1,2,3].map(function(i){return +$("#c-pr"+i).value||0});
     if(await run($("#c-st"),function(){return Store.saveConfig(nc)})) updateNav();
   };
@@ -2904,7 +3538,7 @@ function buildStudentSite(){
   var css=$("#css").textContent,js=$("#app-js").textContent;
   var data={config:S.config,przedmioty:S.przedmioty,materialy:S.materialy};
   var json=JSON.stringify(data).replace(/</g,"\\u003c");
-  var exportedAssets={};Object.keys(MIGRATED_ASSETS).concat(["zspm-3d/index.html"]).forEach(function(path){exportedAssets[path]=new URL(assetUrl(path),location.href).href});var assetsJson=JSON.stringify(exportedAssets).replace(/</g,"\\u003c");
+  var exportedAssets={};Object.keys(MIGRATED_ASSETS).forEach(function(path){exportedAssets[path]=new URL(assetUrl(path),location.href).href});var assetsJson=JSON.stringify(exportedAssets).replace(/</g,"\\u003c");
   return '<!DOCTYPE html>\n<html lang="pl">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>'+esc(S.config.tytul)+'</title>\n<link href="'+FONTS+'" rel="stylesheet">\n<style id="css">'+css+'</style>\n</head>\n<body>\n<div id="root"></div>\n<script>window.EMBEDDED='+json+';window.DAWID_EXPORTED_ASSETS='+assetsJson+';<\/script>\n<script id="app-js">'+js+'<\/script>\n</body>\n</html>\n';
 }
 async function offerFile(name,data){
@@ -2946,6 +3580,20 @@ function exportAdmin(){
   confirmBtn($("#x-imp"),async function(){if(!parsed)return;var b=$("#x-imp");b.disabled=true;try{await Store.replaceAll(parsed,function(t){setStatus($("#x-st3"),t)});setStatus($("#x-st3"),"Przywrócono ✓",true)}catch(e){setStatus($("#x-st3"),errMsg(e),false)}updateNav()});
 }
 
+// Never interpret credentials from URLs. Remove sensitive query/hash fields before routing.
+const badAddress=/(?:^|[?#&])(haslo|hasło|password|pass|access_token|refresh_token|token|apikey)=/i;
+function scrubAddress(){
+  try{
+    if(badAddress.test(decodeURIComponent(location.search+location.hash))){
+      history.replaceState(null,"",location.pathname);
+      return true;
+    }
+  }catch{}
+  return false;
+}
+scrubAddress();
+window.addEventListener("hashchange",scrubAddress,true);
+saveTeacherSession(null);
 applyAppearance();
 init();
 })();

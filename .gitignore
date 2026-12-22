@@ -33,3 +33,9 @@ dist-ssr
 
 # Working 3D source package. Runtime files are under public/dashboard/zspm-3d.
 /Header/
+
+# Private teacher backups and exports from the gradebook.
+*.zspm
+Zestawienie*.xlsx
+Zestawienie*.xls
+Wykaz_uwag_pochwa*.xlsx
